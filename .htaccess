@@ -22,12 +22,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(.*)index\.html[\s?] [NC]
   RewriteRule ^ /%1 [R=301,L]
 
-  # 4) HTTPS и www — включить ПОСЛЕ выпуска SSL-сертификата.
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-  #
-  # RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  # RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+  # 4) www → apex. HTTP → HTTPS настраивается на уровне nginx/ispmanager,
+  # потому что Apache работает за reverse-proxy и не видит %{HTTPS}.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # Кэширование статики
