@@ -2399,21 +2399,33 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
   margin-top: 28px;
 }
 .b7k-vid__dot {
-  width: 8px;
-  height: 8px;
+  width: 24px;
+  height: 24px;
   border: none;
-  border-radius: 50%;
-  background: #c9c9c6;
+  background: transparent;
   padding: 0;
   cursor: pointer;
-  transition: background-color 0.3s ease, width 0.4s ease;
+  position: relative;
+  flex: 0 0 24px;
 }
-.b7k-vid__dot[aria-selected="true"] {
+.b7k-vid__dot::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9c9c6;
+  transition: background-color 0.3s ease, width 0.4s ease, border-radius 0.3s ease;
+}
+.b7k-vid__dot[aria-selected="true"]::before {
   background: #141414;
-  width: 24px;
+  width: 20px;
   border-radius: 4px;
 }
-.b7k-vid__dot:focus-visible { outline: 2px solid #141414; outline-offset: 3px; }
+.b7k-vid__dot:focus-visible { outline: 2px solid #141414; outline-offset: 1px; border-radius: 12px; }
 
 /* tablet: 2 visible */
 @media (max-width: 1100px) {
@@ -2740,7 +2752,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
 
     .vk-pub__date {
       font-size: 11px;
-      color: #818c99;
+      color: #5f6b7a;
       line-height: 1.3;
     }
 
@@ -2782,7 +2794,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
       font-family: var(--t-text-font);
       font-size: 13px;
       font-weight: 600;
-      color: var(--vk-blue);
+      color: #005fcc;
       text-decoration: none;
       transition: color 0.2s ease;
     }
@@ -2813,7 +2825,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
       gap: 4px;
       font-family: var(--t-text-font);
       font-size: 12px;
-      color: #818c99;
+      color: #5f6b7a;
     }
 
     .vk-pub__stat svg {
@@ -2993,7 +3005,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
             Просмотр
           </span> <span class="vk-pub__stat"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path> </svg>
             Нравится
-          </span> </div> </div> </a> </div> <div class="vkw__dzen"> <a class="vkw__dzen-link" href="https://dzen.ru/damirgroupp" target="_blank" rel="noopener noreferrer" aria-label="Наши экспертные мнения на Яндекс Дзен"> <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M3 3h8.5a9.5 9.5 0 0 1 0 19H3V3Z" fill="#FFCC00"/> <path d="M3 12h7.5a9.5 9.5 0 0 1 0 10H3v-10Z" fill="#d4001a"/> <path d="M10.5 12H18a6 6 0 0 1 0 10h-7.5a9.5 9.5 0 0 0 0-10Z" fill="#000"/> </svg> <span class="vkw__dzen-text">Наши экспертные мнения на <span class="vkw__dzen-brand">Яндекс.Дзен</span></span> <svg class="vkw__dzen-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <line x1="5" y1="12" x2="19" y2="12"></line> <polyline points="12 5 19 12 12 19"></polyline> </svg> </a> </div> </section> <!-- nominify end --> </div> <script>(()=>{const record=document.getElementById('rec3993910801');if(!record) {return;}
+          </span> </div> </div> </a> </div> <div class="vkw__dzen"> <a class="vkw__dzen-link" href="https://dzen.ru/damirgroupp" target="_blank" rel="noopener noreferrer" aria-label="Наши экспертные мнения на Яндекс.Дзен"> <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M3 3h8.5a9.5 9.5 0 0 1 0 19H3V3Z" fill="#FFCC00"/> <path d="M3 12h7.5a9.5 9.5 0 0 1 0 10H3v-10Z" fill="#d4001a"/> <path d="M10.5 12H18a6 6 0 0 1 0 10h-7.5a9.5 9.5 0 0 0 0-10Z" fill="#000"/> </svg> <span class="vkw__dzen-text">Наши экспертные мнения на <span class="vkw__dzen-brand">Яндекс.Дзен</span></span> <svg class="vkw__dzen-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <line x1="5" y1="12" x2="19" y2="12"></line> <polyline points="12 5 19 12 12 19"></polyline> </svg> </a> </div> </section> <!-- nominify end --> </div> <script>(()=>{const record=document.getElementById('rec3993910801');if(!record) {return;}
 const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const anchors=Array.from(elements,element=>({element,parentNode:element.parentNode,anchorName:element.getAttribute('data-vibeblock-anchor'),}));for(const {element,parentNode,anchorName} of anchors) {if(!anchorName) continue;const anchor=document.createElement('a');anchor.name=anchorName;anchor.setAttribute('style','font-size:0');parentNode.insertBefore(anchor,element);}})();</script> </div> <div id="rec3638463901" class="r t-rec t-rec_pt_150 t-rec_pb_105" style="padding-top:150px;padding-bottom:105px; " data-animationappear="off" data-record-type="678"> <!-- t678 --> <div class="t678 "> <div class="t-container"> <div class="t-col t-col_8 t-prefix_2"> <div> <form id="leadForm" class="t-form" action="send.php" method="post" novalidate>
   <input type="text" name="_gotcha" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
   <div class="t-form__inputsbox t-form__inputsbox_vertical-form t-form__inputsbox_inrow">
