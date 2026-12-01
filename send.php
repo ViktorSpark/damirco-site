@@ -4,15 +4,15 @@ declare(strict_types=1);
 /**
  * Обработчик заявок с сайта damirco.ru.
  * Требования: PHP 8+, включённая функция mail().
- * После переноса на REG.RU создайте ящик no-reply@damirco.ru
- * и настройте SPF/DKIM для домена.
+ * Отправитель — существующий ящик zakaz@damirco.ru.
+ * Для домена настроены MX, SPF и DKIM.
  */
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 $TO   = 'damirgrupp@mail.ru';
-$FROM = 'no-reply@damirco.ru';
+$FROM = 'zakaz@damirco.ru';
 $SITE = 'damirco.ru';
 
 function respond(int $code, array $data): void
