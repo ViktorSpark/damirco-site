@@ -1,0 +1,68 @@
+# damirco.ru — Apache-конфигурация для REG.RU
+# Файл рассчитан на shared-хостинг с Apache + PHP.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) Старые URL Tilda.
+  # Все старые карточки — дюбели-грибы; ведём в соответствующий раздел.
+  RewriteRule ^tproduct/.*dyubel-grib.*$ /catalog/dyubeli/ [R=301,L,NC]
+  RewriteRule ^tproduct(/.*)?$ /catalog/ [R=301,L]
+
+  # 2) Старая страница каталога Tilda.
+  RewriteRule ^catalog\.html$ /catalog/ [R=301,L,NC]
+
+  # 3) Убираем /index.html из URL.
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(.*)index\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # 4) HTTPS и www — включить ПОСЛЕ выпуска SSL-сертификата.
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  #
+  # RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  # RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Кэширование статики
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType application/json "access plus 1 hour"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+</IfModule>
+
+# HTML не кэшируем надолго, чтобы обновления были видны сразу
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Сжатие
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# MIME-типы
+AddType image/webp .webp
+AddType video/mp4 .mp4
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
