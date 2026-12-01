@@ -10,6 +10,7 @@ OUT = ROOT / 'site' / 'knowledge'
 ASSETS = OUT / 'assets'
 IMG_SRC = WORKSPACE / 'mvp-agent-exchange' / 'data' / 'images'
 IMG_DST = OUT / 'images'
+KB_LINKS = json.loads((ROOT / 'site' / 'catalog' / 'data' / 'kb_links.json').read_text(encoding='utf-8')) if (ROOT / 'site' / 'catalog' / 'data' / 'kb_links.json').exists() else {}
 
 def slugify(s, maxlen=80):
     s = (s or '').strip().lower().replace('ё', 'е')
@@ -808,6 +809,38 @@ def kb_ld(items):
     return ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in items if x)
 
 
+
+def render_catalog_links(kb_slug, kb_cat_slug, prefix='../../'):
+    items = (KB_LINKS.get('kb_items') or {}).get(kb_slug, [])
+    cat = ((KB_LINKS.get('kb_categories') or {}).get(kb_cat_slug, {}) or {}).get('catalog_category')
+    if not items and not cat:
+        return ''
+    lis = []
+    for p in items[:6]:
+        href = prefix + 'catalog/p/' + p['slug'] + '/'
+        lis.append(f'<li><a href="{esc(href)}">{esc(p.get("title") or p.get("name") or "")}</a></li>')
+    cat_html = ''
+    if cat:
+        cat_href = prefix + 'catalog/' + cat['slug'] + '/'
+        cat_html = f'<p class="wk-catalog-link"><a href="{esc(cat_href)}">Перейти в раздел каталога «{esc(cat.get("name") or cat["slug"])}»</a></p>'
+    if not lis and not cat_html:
+        return ''
+    heading = 'Подходящие товары' if lis else 'Товары в каталоге'
+    return f'''
+<section class="wk-section wk-catalog-links">
+  <h2>{heading}</h2>
+  {'<ul class="wk-list">' + ''.join(lis) + '</ul>' if lis else ''}
+  {cat_html}
+</section>'''
+
+
+def render_catalog_category_link(kb_cat_slug, prefix='../../'):
+    cat = ((KB_LINKS.get('kb_categories') or {}).get(kb_cat_slug, {}) or {}).get('catalog_category')
+    if not cat:
+        return ''
+    href = prefix + 'catalog/' + cat['slug'] + '/'
+    return f'<p class="wk-catalog-link"><a href="{esc(href)}">Смотреть товары в каталоге: «{esc(cat.get("name") or cat["slug"])}»</a></p>'
+
 def page_shell(title, description, base, body, active='', canonical='', og_type='article', og_image='', breadcrumbs=None, jsonld_extra=None):
     nav = f'''
 <header class="wk-header">
@@ -856,7 +889,7 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
   {''.join(seo)}
-  <link rel="stylesheet" href="{base}assets/knowledge.css">
+  <link rel="stylesheet" href="{base}assets/knowledge.css?v=20261202">
   <link rel="stylesheet" href="{base}assets/editor.css">
   {kb_ld(ld_items)}
 </head>
@@ -1089,6 +1122,7 @@ def build():
   <h2>Статьи в категории</h2>
   {'<ul class="wk-list">' + ''.join(lis) + '</ul>' if lis else '<div class="wk-empty">В этой категории пока нет статей.</div>'}
 </section>
+{render_catalog_category_link(cat_slug[c['id']], '../../')}
 '''
         cat_desc = f"{c['name']}: статьи, стандарты, характеристики и применение крепежа. База знаний ДАМИР ГРУПП."
         cat_canonical = KB_BASE + f"/knowledge/categories/{cat_slug[c['id']]}.html"
@@ -1220,6 +1254,7 @@ def build():
     <figcaption>{esc(fig_caption)}</figcaption>
   </figure>"""
 
+        catalog_links_html = render_catalog_links(type_slug[t['id']], cslug, '../../')
         body = f"""
 <div class="wk-breadcrumbs"><a href="../index.html">База знаний</a><span class="sep">›</span><a href="../categories/{esc(cslug)}.html">{esc(cname)}</a><span class="sep">›</span><span>{esc(t['name'])}</span></div>
 <h1 class="wk-title">{esc(t['name'])}</h1>
@@ -1230,6 +1265,7 @@ def build():
 </div>
 {extra_sections}
 {table}
+{catalog_links_html}
 <section class="wk-section" id="wk-sources">
   <h2>Ссылки на источники</h2>
   <ol class="wk-source-list" data-edit="sources">

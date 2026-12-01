@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[3]  # damirco/
 SITE = ROOT / 'site'
 DATA = SITE / 'catalog' / 'data'
 OUT = SITE / 'catalog'
+KB_LINKS = json.loads((DATA / 'kb_links.json').read_text(encoding='utf-8')) if (DATA / 'kb_links.json').exists() else {}
 
 BASE = 'https://damirco.ru'
 LOGO = BASE + '/vendor/static.tildacdn.com/tild3836-3065-4361-b230-346163353065/photo.jpg'
@@ -141,7 +142,7 @@ def resolve_photo_src(photo, site_root_prefix):
     return site_root_prefix + photo.lstrip('/')
 
 def layout(title, body, rel='', description='', extra_head='', back_href=None, hero_title='', hero_desc='', canonical='', og_type='website', og_image='', breadcrumbs=None, jsonld_extra=None, hero_h1=False):
-    css = rel + 'assets/catalog.css?v=20261201'
+    css = rel + 'assets/catalog.css?v=20261202'
     js = rel + 'assets/catalog.js'
     site_root = rel + '../'
     logo = site_root + 'vendor/static.tildacdn.com/tild3836-3065-4361-b230-346163353065/photo.jpg'
@@ -209,6 +210,32 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
 {METRIKA}
 </body>
 </html>'''
+
+
+def render_kb_links(product_slug, category_slug, prefix):
+    # Render 'Полезные статьи' block for a product or catalog category.
+    links = (KB_LINKS.get('products') or {}).get(product_slug, []) if product_slug else []
+    cat = (KB_LINKS.get('catalog_categories') or {}).get(category_slug, {})
+    kb_cats = cat.get('kb_categories') or []
+    if not links:
+        links = cat.get('kb_items') or []
+    if not links and not kb_cats:
+        return ''
+    lis = []
+    for x in links[:4]:
+        href = prefix + 'knowledge/items/' + x['slug'] + '.html'
+        lis.append(f'<li><a href="{esc(href)}">{esc(x.get("name") or x.get("title") or "")}</a></li>')
+    cat_links = ''.join(
+        f'<a href="{esc(prefix + "knowledge/categories/" + c["slug"] + ".html")}">{esc(c.get("name") or c["slug"])}</a>'
+        for c in kb_cats[:2]
+    )
+    more = f'<p class="kb-links__more">Статьи раздела: {cat_links}</p>' if cat_links else ''
+    return f'''
+<section class="section kb-links">
+  <h2>Полезные статьи</h2>
+  <ul class="kb-links__list">{''.join(lis)}</ul>
+  {more}
+</section>'''
 
 def cat_sidebar(categories, active_slug, rel_to_catalog, interactive=False):
     items=[]
@@ -491,6 +518,7 @@ document.addEventListener('DOMContentLoaded', function() {{
         <div class="toolbar"><input id="catalog-search" class="search-input" type="search" placeholder="Поиск в разделе «{esc(c["name"])}»..." /><span id="catalog-meta" class="meta-line">Товаров: {len(items)}</span></div>
       </div>
       <div id="catalog-results" class="grid">{''.join(cards)}</div>
+      {render_kb_links(None, c['slug'], '../../')}
     </main>
   </div>
 </div>
@@ -544,6 +572,7 @@ document.addEventListener('DOMContentLoaded', function() {{
             desc_block = f'<div class="block"><h2>Описание</h2><div class="desc">{esc(main_desc)}</div></div>'
 
         variants_block = render_variants_block(p)
+        kb_links_block = render_kb_links(p['slug'], p['category_slug'], '../../../')
 
         # related/popular within category
         body = f'''
@@ -561,6 +590,7 @@ document.addEventListener('DOMContentLoaded', function() {{
   </div>
   {desc_block}
   {variants_block}
+  {kb_links_block}
   <div class="section">
     <h2>Другие товары раздела</h2>
     <div class="rel-carousel-wrap">
