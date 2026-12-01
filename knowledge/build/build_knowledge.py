@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import sqlite3, re, html, shutil
+import sqlite3, re, html, shutil, json
 from pathlib import Path
 from collections import defaultdict
 
@@ -758,7 +758,57 @@ def rel_img(image_path, base_prefix):
     if not n: return ''
     return base_prefix + 'images/' + n
 
-def page_shell(title, description, base, body, active=''):
+
+KB_BASE = 'https://damirco.ru'
+KB_LOGO = KB_BASE + '/knowledge/assets/logo-damir.png'
+KB_METRIKA = """<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+ym(112379313,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/112379313" style="position:absolute;left:-9999px;" alt=""></div></noscript>"""
+
+KB_ORG = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": KB_BASE + "/#organization",
+    "name": "ДАМИР ГРУПП",
+    "legalName": "ООО «ДАМИР ГРУПП»",
+    "url": KB_BASE + "/",
+    "logo": KB_LOGO,
+    "email": "damirgrupp@mail.ru",
+    "telephone": "+7-495-363-71-60",
+}
+KB_WEBSITE = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": KB_BASE + "/#website",
+    "url": KB_BASE + "/",
+    "name": "ДАМИР ГРУПП — База знаний",
+    "inLanguage": "ru-RU",
+    "publisher": {"@id": KB_BASE + "/#organization"},
+}
+
+def kb_absolute(path):
+    path = (path or '').strip()
+    if not path:
+        return ''
+    if path.startswith('http://') or path.startswith('https://'):
+        return path
+    if path.startswith('../'):
+        path = path[3:]
+    return KB_BASE + '/knowledge/' + path.lstrip('/')
+
+def kb_breadcrumbs(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": name, "item": url}
+        for i, (name, url) in enumerate(items or [])
+    ]}
+
+def kb_ld(items):
+    return ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in items if x)
+
+
+def page_shell(title, description, base, body, active='', canonical='', og_type='article', og_image='', breadcrumbs=None, jsonld_extra=None):
     nav = f'''
 <header class="wk-header">
   <div class="wk-header__inner">
@@ -776,6 +826,28 @@ def page_shell(title, description, base, body, active=''):
     </nav>
   </div>
 </header>'''
+    canonical = (canonical or '').strip()
+    og_image = og_image or KB_LOGO
+    seo = []
+    if canonical:
+        seo.append(f'<link rel="canonical" href="{esc(canonical)}">')
+    seo.append('<meta name="robots" content="index,follow">')
+    seo.append(f'<meta property="og:type" content="{esc(og_type)}">')
+    seo.append('<meta property="og:site_name" content="ДАМИР ГРУПП">')
+    seo.append('<meta property="og:locale" content="ru_RU">')
+    seo.append(f'<meta property="og:title" content="{esc(title)}">')
+    seo.append(f'<meta property="og:description" content="{esc(description)}">')
+    seo.append(f'<meta property="og:url" content="{esc(canonical or KB_BASE + "/")}">')
+    seo.append(f'<meta property="og:image" content="{esc(og_image)}">')
+    seo.append('<meta name="twitter:card" content="summary_large_image">')
+    seo.append(f'<meta name="twitter:title" content="{esc(title)}">')
+    seo.append(f'<meta name="twitter:description" content="{esc(description)}">')
+    seo.append(f'<meta name="twitter:image" content="{esc(og_image)}">')
+    ld_items = [KB_ORG, KB_WEBSITE]
+    if breadcrumbs:
+        ld_items.append(kb_breadcrumbs(breadcrumbs))
+    if jsonld_extra:
+        ld_items.extend(jsonld_extra)
     return f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -783,8 +855,10 @@ def page_shell(title, description, base, body, active=''):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
+  {''.join(seo)}
   <link rel="stylesheet" href="{base}assets/knowledge.css">
   <link rel="stylesheet" href="{base}assets/editor.css">
+  {kb_ld(ld_items)}
 </head>
 <body>
 {nav}
@@ -800,6 +874,7 @@ def page_shell(title, description, base, body, active=''):
   </div>
 </footer>
 <script src="{base}assets/editor.js"></script>
+{KB_METRIKA}
 </body>
 </html>'''
 
@@ -987,7 +1062,13 @@ def build():
 }})();
 </script>
 '''
-    (OUT/'index.html').write_text(page_shell('База знаний крепежа — ДАМИР ГРУПП', 'Справочная энциклопедия по видам крепежа, стандартам ГОСТ, DIN, ISO.', '', index_body, 'home'), encoding='utf-8')
+    kb_index_desc = 'Справочная энциклопедия по видам крепежа, стандартам ГОСТ, DIN, ISO: характеристики, размеры, применение и источники.'
+    (OUT/'index.html').write_text(page_shell('База знаний крепежа — ГОСТ, DIN, ISO | ДАМИР ГРУПП', kb_index_desc, '', index_body, 'home',
+        canonical=KB_BASE + '/knowledge/',
+        og_type='website',
+        breadcrumbs=[('Главная', KB_BASE + '/'), ('База знаний', KB_BASE + '/knowledge/')],
+        jsonld_extra=[{"@context":"https://schema.org","@type":"CollectionPage","name":"База знаний крепежа","description":kb_index_desc,"url":KB_BASE + '/knowledge/',"isPartOf":{"@id":KB_BASE + '/#website'}}]
+    ), encoding='utf-8')
 
     # category pages
     for c in categories:
@@ -1009,7 +1090,15 @@ def build():
   {'<ul class="wk-list">' + ''.join(lis) + '</ul>' if lis else '<div class="wk-empty">В этой категории пока нет статей.</div>'}
 </section>
 '''
-        (OUT/'categories'/f"{cat_slug[c['id']]}.html").write_text(page_shell(f"{c['name']} — База знаний", f"Статьи категории {c['name']} в базе знаний.", '../', body, 'home'), encoding='utf-8')
+        cat_desc = f"{c['name']}: статьи, стандарты, характеристики и применение крепежа. База знаний ДАМИР ГРУПП."
+        cat_canonical = KB_BASE + f"/knowledge/categories/{cat_slug[c['id']]}.html"
+        (OUT/'categories'/f"{cat_slug[c['id']]}.html").write_text(page_shell(
+            f"{c['name']} — статьи и стандарты | База знаний ДАМИР ГРУПП",
+            cat_desc, '../', body, 'home',
+            canonical=cat_canonical,
+            breadcrumbs=[('Главная', KB_BASE + '/'), ('База знаний', KB_BASE + '/knowledge/'), (c['name'], cat_canonical)],
+            jsonld_extra=[{"@context":"https://schema.org","@type":"CollectionPage","name":c['name'],"description":cat_desc,"url":cat_canonical,"isPartOf":{"@id":KB_BASE + '/#website'}}]
+        ), encoding='utf-8')
 
     # item pages
     for t in types:
@@ -1033,6 +1122,7 @@ def build():
 </aside>'''
 
         desc = clean_desc(t.get('description'))
+        lead_text = ''
         enrichment = ENRICHMENTS.get(t['id'])
         if not enrichment and t.get('category_id') == 'bolts':
             enrichment = bolt_enrichment(t)
@@ -1147,7 +1237,45 @@ def build():
   </ol>
 </section>
 """
-        (OUT/'items'/f"{type_slug[t['id']]}.html").write_text(page_shell(f"{t['name']} — База знаний", clean_desc(t.get('description'))[:160], '../', body, 'home'), encoding='utf-8')
+        item_desc = re.sub(r'<[^>]+>', '', lead_text or clean_desc(t.get('description')) or '').strip()
+        item_desc = re.sub(r'\s+', ' ', item_desc)
+        if len(item_desc) < 80:
+            suffix = ' — характеристики, размеры и применение. База знаний ДАМИР ГРУПП.'
+            max_name = 157 - len(suffix)
+            name_for_desc = t['name']
+            if len(name_for_desc) > max_name:
+                name_for_desc = name_for_desc[:max_name].rsplit(' ', 1)[0].rstrip(' ,.;:—-') + '…'
+            item_desc = name_for_desc + suffix
+        if len(item_desc) > 157:
+            item_desc = item_desc[:157].rsplit(' ', 1)[0].rstrip(' ,.;:—-')
+        if item_desc and not item_desc.endswith('.'):
+            item_desc += '.'
+        if len(item_desc) < 80:
+            item_desc = item_desc.rstrip('.') + '. Справочные материалы по крепежу и стандартам.'
+        item_canonical = KB_BASE + f"/knowledge/items/{type_slug[t['id']]}.html"
+        item_og_image = kb_absolute(fig_img) if fig_img else KB_LOGO
+        item_std = (t.get('standard') or t.get('gost') or t.get('iso') or '').strip()
+        (OUT/'items'/f"{type_slug[t['id']]}.html").write_text(page_shell(
+            f"{t['name']} — характеристики и применение | База знаний ДАМИР ГРУПП",
+            item_desc, '../', body, 'home',
+            canonical=item_canonical,
+            og_type='article',
+            og_image=item_og_image,
+            breadcrumbs=[('Главная', KB_BASE + '/'), ('База знаний', KB_BASE + '/knowledge/'), (cname, KB_BASE + f"/knowledge/categories/{cslug}.html"), (t['name'], item_canonical)],
+            jsonld_extra=[{
+                "@context": "https://schema.org",
+                "@type": "TechArticle",
+                "headline": t['name'],
+                "description": item_desc,
+                "image": item_og_image,
+                "url": item_canonical,
+                "mainEntityOfPage": item_canonical,
+                "inLanguage": "ru-RU",
+                "author": {"@type": "Organization", "name": "ДАМИР ГРУПП"},
+                "publisher": {"@id": KB_BASE + '/#organization'},
+                "about": {"@type": "Thing", "name": item_std or t['name']},
+            }]
+        ), encoding='utf-8')
 
     # GOST/DIN/ISO page
     rows=[]
@@ -1172,7 +1300,16 @@ def build():
 }})();
 </script>
 '''
-    (OUT/'gost-din-iso.html').write_text(page_shell('Соответствие ГОСТ / DIN / ISO — База знаний', 'Таблица соответствий стандартов ГОСТ, DIN, ISO для крепежа.', '', gost_body, 'gost'), encoding='utf-8')
+    gost_canonical = KB_BASE + '/knowledge/gost-din-iso.html'
+    (OUT/'gost-din-iso.html').write_text(page_shell(
+        'Соответствие ГОСТ / DIN / ISO — таблица стандартов | ДАМИР ГРУПП',
+        'Таблица соответствий стандартов ГОСТ, DIN, ISO для крепежа: болты, винты, гайки, шайбы и анкеры.',
+        '', gost_body, 'gost',
+        canonical=gost_canonical,
+        og_type='website',
+        breadcrumbs=[('Главная', KB_BASE + '/'), ('База знаний', KB_BASE + '/knowledge/'), ('ГОСТ / DIN / ISO', gost_canonical)],
+        jsonld_extra=[{"@context":"https://schema.org","@type":"CollectionPage","name":"Соответствие ГОСТ / DIN / ISO","url":gost_canonical,"isPartOf":{"@id":KB_BASE + '/#website'}}]
+    ), encoding='utf-8')
 
     print(f'Generated knowledge base: {len(categories)} categories, {len(types)} types, {len(gosts)} gost rows')
 

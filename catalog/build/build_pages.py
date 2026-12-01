@@ -1,11 +1,120 @@
 #!/usr/bin/env python3
-import json, html, os, math
+import json, html, os, math, re
 from pathlib import Path
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[3]  # damirco/
 SITE = ROOT / 'site'
 DATA = SITE / 'catalog' / 'data'
 OUT = SITE / 'catalog'
+
+BASE = 'https://damirco.ru'
+LOGO = BASE + '/vendor/static.tildacdn.com/tild3836-3065-4361-b230-346163353065/photo.jpg'
+
+METRIKA = """<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+ym(112379313,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/112379313" style="position:absolute;left:-9999px;" alt=""></div></noscript>"""
+
+ORG_SCHEMA = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": BASE + "/#organization",
+    "name": "ДАМИР ГРУПП",
+    "legalName": "ООО «ДАМИР ГРУПП»",
+    "url": BASE + "/",
+    "logo": LOGO,
+    "email": "damirgrupp@mail.ru",
+    "telephone": "+7-495-363-71-60",
+    "address": {"@type": "PostalAddress", "streetAddress": "ул. Германа Титова, д. 3, к. 1", "addressLocality": "Химки", "addressRegion": "Московская область", "addressCountry": "RU"},
+    "sameAs": ["https://t.me/damirgrupp/33", "https://youtube.com/@damirgrupp", "https://vk.ru/damirco", "https://dzen.ru/damirgroupp"],
+}
+WEBSITE_SCHEMA = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": BASE + "/#website",
+    "url": BASE + "/",
+    "name": "ДАМИР ГРУПП",
+    "inLanguage": "ru-RU",
+    "publisher": {"@id": BASE + "/#organization"},
+}
+
+def absolute_url(path):
+    path = (path or '').strip()
+    if not path:
+        return ''
+    if path.startswith('http://') or path.startswith('https://'):
+        return path
+    return BASE + '/' + path.lstrip('/')
+
+def breadcrumbs_schema(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": name, "item": url}
+        for i, (name, url) in enumerate(items or [])
+    ]}
+
+def ld_json(items):
+    return ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in items if x)
+
+def seo_title(p, duplicate=False):
+    base = (p.get('title') or '').strip()
+    limit = 70
+    if duplicate and p.get('sku'):
+        sku_tag = f" [{p['sku']}]"
+        suffix = ' | ДАМИР ГРУПП'
+        allowed = max(10, limit - len(suffix) - len(sku_tag))
+        if len(base) > allowed:
+            base = base[:allowed].rsplit(' ', 1)[0].rstrip(' ,.;:—-') + '…'
+        return base + sku_tag + suffix
+    suffix = ' — купить оптом | ДАМИР ГРУПП'
+    if len(base) + len(suffix) > limit:
+        allowed = max(10, limit - len(suffix))
+        base = base[:allowed].rsplit(' ', 1)[0].rstrip(' ,.;:—-') + '…'
+    return base + suffix
+
+def seo_description(p, unique=False):
+    raw = (p.get('description') or p.get('text') or '').strip()
+    raw = html.unescape(raw)
+    raw = re.sub(r'<[^>]+>', ' ', raw)
+    raw = re.sub(r'\s+', ' ', raw).strip()
+    raw = re.sub(r'^Главная\s*»\s*', '', raw)
+    if unique or len(raw) < 80 or '&lt;' in raw or raw.startswith('ХАРАКТЕРИСТИКИ'):
+        parts = []
+        if unique and p.get('sku'):
+            parts.append('Арт. ' + str(p['sku']))
+        parts.append(p.get('title') or '')
+        if not unique and p.get('brand'):
+            parts.append(p['brand'])
+        if not unique and p.get('sku'):
+            parts.append('арт. ' + str(p['sku']))
+        parts.append('Цена и наличие по запросу' if not p.get('price') else 'Цена от ' + fmt_price(p['price']))
+        head = '. '.join(x for x in parts if x).rstrip(' ,.;:—-')
+        tail = 'Доставка по Москве и области.'
+        max_head = 157 - len(tail) - 2
+        if len(head) > max_head:
+            head = head[:max_head].rsplit(' ', 1)[0].rstrip(' ,.;:—-') + '…'
+        raw = head + '. ' + tail
+    elif len(raw) > 157:
+        raw = raw[:157].rsplit(' ', 1)[0].rstrip(' ,.;:—-')
+    return (raw + '.') if raw and not raw.endswith('.') else raw
+
+
+def product_schema(p, canonical, description, image):
+    brand = (p.get('brand') or '').strip()
+    item = {"@context": "https://schema.org", "@type": "Product", "name": p.get('title') or '', "url": canonical, "description": description, "sku": p.get('sku') or '', "category": p.get('category') or '', "image": image or LOGO}
+    if brand: item["brand"] = {"@type": "Brand", "name": brand}
+    price = (p.get('price') or '').strip()
+    if price:
+        try: price_val = f"{float(price.replace(',', '.')):.2f}"
+        except Exception: price_val = ''
+        if price_val:
+            item["offers"] = {"@type": "Offer", "url": canonical, "priceCurrency": "RUB", "price": price_val, "availability": "https://schema.org/InStock" if p.get('quantity') else "https://schema.org/PreOrder", "seller": {"@type": "Organization", "name": "ДАМИР ГРУПП"}}
+    return item
+
+def collection_schema(name, description, canonical):
+    return {"@context": "https://schema.org", "@type": "CollectionPage", "name": name, "description": description, "url": canonical, "isPartOf": {"@id": BASE + "/#website"}}
+
 
 def esc(s):
     return html.escape('' if s is None else str(s), quote=True)
@@ -31,9 +140,8 @@ def resolve_photo_src(photo, site_root_prefix):
         return photo
     return site_root_prefix + photo.lstrip('/')
 
-def layout(title, body, rel='', description='', extra_head='', back_href=None, hero_title='', hero_desc=''):
-    # rel is relative prefix to /catalog/ root from this page, e.g. '' for /catalog/, '../' for category, '../../' for product
-    css = rel + 'assets/catalog.css'
+def layout(title, body, rel='', description='', extra_head='', back_href=None, hero_title='', hero_desc='', canonical='', og_type='website', og_image='', breadcrumbs=None, jsonld_extra=None, hero_h1=False):
+    css = rel + 'assets/catalog.css?v=20261201'
     js = rel + 'assets/catalog.js'
     site_root = rel + '../'
     logo = site_root + 'vendor/static.tildacdn.com/tild3836-3065-4361-b230-346163353065/photo.jpg'
@@ -43,7 +151,8 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
     if hero_title or hero_desc:
         hero_html = '<div class="header-info">'
         if hero_title:
-            hero_html += f'<div class="header-title">{esc(hero_title)}</div>'
+            tag = 'h1' if hero_h1 else 'div'
+            hero_html += f'<{tag} class="header-title">{esc(hero_title)}</{tag}>'
         if hero_desc:
             hero_html += f'<p>{esc(hero_desc)}</p>'
         hero_html += '</div>'
@@ -58,6 +167,28 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
   {hero_html}
 </div></header>'''
     desc_meta = f'<meta name="description" content="{esc(description)}" />' if description else ''
+    canonical = (canonical or '').strip()
+    og_image = og_image or LOGO
+    seo = []
+    if canonical:
+        seo.append(f'<link rel="canonical" href="{esc(canonical)}" />')
+    seo.append('<meta name="robots" content="index,follow" />')
+    seo.append(f'<meta property="og:type" content="{esc(og_type)}" />')
+    seo.append('<meta property="og:site_name" content="ДАМИР ГРУПП" />')
+    seo.append('<meta property="og:locale" content="ru_RU" />')
+    seo.append(f'<meta property="og:title" content="{esc(title)}" />')
+    seo.append(f'<meta property="og:description" content="{esc(description)}" />')
+    seo.append(f'<meta property="og:url" content="{esc(canonical or BASE + "/")}" />')
+    seo.append(f'<meta property="og:image" content="{esc(og_image)}" />')
+    seo.append('<meta name="twitter:card" content="summary_large_image" />')
+    seo.append(f'<meta name="twitter:title" content="{esc(title)}" />')
+    seo.append(f'<meta name="twitter:description" content="{esc(description)}" />')
+    seo.append(f'<meta name="twitter:image" content="{esc(og_image)}" />')
+    ld_items = [ORG_SCHEMA, WEBSITE_SCHEMA]
+    if breadcrumbs:
+        ld_items.append(breadcrumbs_schema(breadcrumbs))
+    if jsonld_extra:
+        ld_items.extend(jsonld_extra)
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -65,14 +196,17 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{esc(title)}</title>
   {desc_meta}
+  {''.join(seo)}
   <link rel="stylesheet" href="{css}" />
   {extra_head}
+  {ld_json(ld_items)}
 </head>
 <body>
 {nav}
 {body}
 <footer class="footer"><div class="container">© ДАМИР ГРУПП. Каталог носит информационный характер. Уточняйте наличие и цены у менеджера: <a href="mailto:damirgrupp@mail.ru">damirgrupp@mail.ru</a>, +7 (495) 363-71-60.</div></footer>
 <script src="{js}"></script>
+{METRIKA}
 </body>
 </html>'''
 
@@ -90,7 +224,7 @@ def cat_sidebar(categories, active_slug, rel_to_catalog, interactive=False):
             f'<span class="cat-count">{c["count"]}</span>'
             f'</a></li>'
         )
-    return '<aside class="panel"><h3>Разделы каталога</h3><ul class="cat-list">' + ''.join(items) + '</ul></aside>'
+    return '<aside class="panel"><p class="panel-title">Разделы каталога</p><ul class="cat-list">' + ''.join(items) + '</ul></aside>'
 
 import re as _re
 
@@ -123,7 +257,7 @@ def render_variants_block(p):
                     if h in ('price','priceold') and val: val = fmt_price(val)
                     cells.append(f'<td>{esc(val)}</td>')
                 rows.append('<tr>'+''.join(cells)+'</tr>')
-            parts.append('<div class="block"><h3>Размерный ряд / варианты</h3><div class="table-wrap"><table><thead><tr>'+head_html+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></div>')
+            parts.append('<div class="block"><h2>Размерный ряд / варианты</h2><div class="table-wrap"><table><thead><tr>'+head_html+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></div>')
         else:
             # simple list
             lis=[]
@@ -134,7 +268,7 @@ def render_variants_block(p):
                 if not txt.strip(): continue
                 lis.append(f'<li>{esc(txt)}</li>')
             if lis:
-                parts.append('<div class="block"><h3>Размерный ряд / варианты</h3><ul class="size-list">'+''.join(lis)+'</ul></div>')
+                parts.append('<div class="block"><h2>Размерный ряд / варианты</h2><ul class="size-list">'+''.join(lis)+'</ul></div>')
     # also show specs as characteristics if present and not redundant
     if specs:
         # render spec lists (can include size ranges)
@@ -156,9 +290,9 @@ def render_variants_block(p):
             else:
                 spec_html.append(f'<div style="margin-top:8px"><strong>{esc(label)}:</strong> {esc(raw)}</div>')
         if spec_html and not parts:
-            parts.append('<div class="block"><h3>Характеристики и размеры</h3>' + ''.join(spec_html) + '</div>')
+            parts.append('<div class="block"><h2>Характеристики и размеры</h2>' + ''.join(spec_html) + '</div>')
         elif spec_html:
-            parts.append('<div class="block"><h3>Характеристики</h3>' + ''.join(spec_html) + '</div>')
+            parts.append('<div class="block"><h2>Характеристики</h2>' + ''.join(spec_html) + '</div>')
     return ''.join(parts)
 
 def main():
@@ -166,6 +300,9 @@ def main():
         catalog = json.load(f)
     categories = catalog['categories']
     products = catalog['products']
+    base_titles = {p['id']: seo_title(p, False) for p in products}
+    base_title_counts = Counter(base_titles.values())
+    desc_counts = Counter(seo_description(p) for p in products)
 
     # index page
     hero_desc = f"Полный ассортимент ДАМИР ГРУПП: {catalog['meta']['total']} позиций в {len(categories)} разделах. Описания, характеристики и размерные ряды."
@@ -318,7 +455,15 @@ document.addEventListener('DOMContentLoaded', function() {{
   }}
 }});
 </script>'''
-    (OUT/'index.html').write_text(layout('Каталог — ДАМИР ГРУПП', body, '', 'Каталог крепежа ДАМИР ГРУПП: все разделы, поиск, описания и размеры.', hero_title='Каталог продукции', hero_desc=hero_desc), encoding='utf-8')
+    index_desc = 'Каталог крепежа ДАМИР ГРУПП: 2115 товаров в 16 разделах — анкеры, дюбели, саморезы, буры и метизы. Цены, размеры, наличие, доставка по Москве и области.'
+    (OUT/'index.html').write_text(layout(
+        'Каталог крепежа — анкеры, дюбели, саморезы | ДАМИР ГРУПП',
+        body, '', index_desc,
+        canonical=BASE + '/catalog/',
+        breadcrumbs=[('Главная', BASE + '/'), ('Каталог', BASE + '/catalog/')],
+        jsonld_extra=[collection_schema('Каталог крепежа ДАМИР ГРУПП', index_desc, BASE + '/catalog/')],
+        hero_title='Каталог продукции', hero_desc=hero_desc, hero_h1=True
+    ), encoding='utf-8')
 
     # category pages
     for c in categories:
@@ -350,7 +495,16 @@ document.addEventListener('DOMContentLoaded', function() {{
   </div>
 </div>
 <script>document.addEventListener('DOMContentLoaded',function(){{ DamirCatalog.initSearch({{base:'../', input:'#catalog-search', results:'#catalog-results', meta:'#catalog-meta', category:{json.dumps(c['name'], ensure_ascii=False)}, limit:500}}); }});</script>'''
-        (cdir/'index.html').write_text(layout(f'{c["name"]} — Каталог ДАМИР ГРУПП', body, '../', f'{c["name"]} — {len(items)} товаров в каталоге ДАМИР ГРУПП.', back_href=f'../index.html?open={esc(c["slug"])}', hero_title='Каталог продукции'), encoding='utf-8')
+        cat_desc = f'{c["name"]} — {len(items)} товаров в каталоге ДАМИР ГРУПП. Цены, размеры, наличие и доставка по Москве и области.'
+        cat_canonical = BASE + f'/catalog/{c["slug"]}/'
+        (cdir/'index.html').write_text(layout(
+            f'{c["name"]} — купить оптом | ДАМИР ГРУПП',
+            body, '../', cat_desc,
+            canonical=cat_canonical,
+            breadcrumbs=[('Главная', BASE + '/'), ('Каталог', BASE + '/catalog/'), (c['name'], cat_canonical)],
+            jsonld_extra=[collection_schema(c['name'], cat_desc, cat_canonical)],
+            back_href=f'../index.html?open={esc(c["slug"])}', hero_title='Каталог продукции'
+        ), encoding='utf-8')
 
     # product pages
     pdir = OUT / 'p'
@@ -387,7 +541,7 @@ document.addEventListener('DOMContentLoaded', function() {{
         else:
             main_desc = text
         if main_desc:
-            desc_block = f'<div class="block"><h3>Описание</h3><div class="desc">{esc(main_desc)}</div></div>'
+            desc_block = f'<div class="block"><h2>Описание</h2><div class="desc">{esc(main_desc)}</div></div>'
 
         variants_block = render_variants_block(p)
 
@@ -395,7 +549,7 @@ document.addEventListener('DOMContentLoaded', function() {{
         body = f'''
 <div class="container">
   <div class="breadcrumbs"><a href="../../index.html">Каталог</a> / <a href="../../{esc(p["category_slug"])}/">{esc(p["category"])}</a> / <span>{esc(p["title"])}</span></div>
-  <div class="product-page">
+  <div class="product-page" role="main">
     <div class="product-gallery"><div class="main-img">{img_html}</div></div>
     <div class="product-info">
       <h1>{esc(p["title"])}</h1>
@@ -466,9 +620,28 @@ document.addEventListener('DOMContentLoaded', function(){{
   }}).catch(function(){{}});
 }});
 </script>'''
-        title = f'{p["title"]} — {p["category"]} — ДАМИР ГРУПП'
-        desc_meta = (p.get('description') or p.get('text') or '')[:180].replace('\n',' ')
-        (d/'index.html').write_text(layout(title, body, '../../', desc_meta, back_href=f'../../index.html?open={esc(p["category_slug"])}', hero_title='Каталог продукции'), encoding='utf-8')
+        title = base_titles[p['id']]
+        if base_title_counts[title] > 1:
+            title = seo_title(p, True)
+        base_desc = seo_description(p)
+        desc_meta = seo_description(p, unique=(desc_counts[base_desc] > 1 or base_title_counts[base_titles[p['id']]] > 1))
+        canonical = BASE + f'/catalog/p/{p["slug"]}/'
+        og_image = absolute_url(p.get('photo') or '')
+        breadcrumbs = [
+            ('Главная', BASE + '/'),
+            ('Каталог', BASE + '/catalog/'),
+            (p['category'], BASE + f'/catalog/{p["category_slug"]}/'),
+            (p['title'], canonical),
+        ]
+        (d/'index.html').write_text(layout(
+            title, body, '../../', desc_meta,
+            canonical=canonical,
+            og_type='product',
+            og_image=og_image,
+            breadcrumbs=breadcrumbs,
+            jsonld_extra=[product_schema(p, canonical, desc_meta, og_image)],
+            back_href=f'../../index.html?open={esc(p["category_slug"])}', hero_title='Каталог продукции'
+        ), encoding='utf-8')
 
     print('generated catalog pages: index,', len(categories), 'categories,', len(products), 'products')
 

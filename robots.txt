@@ -9,4 +9,6 @@ Disallow: /knowledge/tools/
 Disallow: /send.php
 Disallow: /404.html
 
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid
+
 Sitemap: https://damirco.ru/sitemap.xml
