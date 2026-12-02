@@ -6,6 +6,7 @@ Disallow: /catalog.html
 Disallow: /catalog/build/
 Disallow: /knowledge/build/
 Disallow: /knowledge/tools/
+Disallow: /knowledge/api.php
 Disallow: /send.php
 Disallow: /404.html
 

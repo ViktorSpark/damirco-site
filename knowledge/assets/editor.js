@@ -1,18 +1,47 @@
 (() => {
-  const PIN = '3456';
-  const pathKey = 'wk-edit:' + location.pathname;
+  const API = '/knowledge/api.php';
+  const pagePath = location.pathname;
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const page = $('.wk-main');
   if (!page) return;
 
-  const state = { on: false, saved: load() };
-
-  function load() {
-    try { return JSON.parse(localStorage.getItem(pathKey) || '{}'); } catch { return {}; }
-  }
-  function persist() { localStorage.setItem(pathKey, JSON.stringify(state.saved)); }
+  const state = { on: false, saved: {}, csrf: '', authenticated: false };
+  function persist() { /* explicit server save only */ }
   function uid() { return 'fn' + Math.random().toString(36).slice(2, 9); }
+
+  async function api(action, { method = 'GET', query = {}, body = null } = {}) {
+    const url = new URL(API, location.origin);
+    url.searchParams.set('action', action);
+    Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
+    const opts = { method, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    try {
+      const r = await fetch(url, opts);
+      let data = null;
+      try { data = await r.json(); } catch (e) { data = { ok: false, error: 'Ошибка сервера' }; }
+      return { status: r.status, data };
+    } catch (e) {
+      return { status: 0, data: { ok: false, error: 'Нет связи с сервером' } };
+    }
+  }
+
+  async function checkAuth() {
+    const { data } = await api('me');
+    state.authenticated = !!data.authenticated;
+    state.csrf = data.csrf || '';
+  }
+
+  async function loadServerState() {
+    const { data } = await api('state', { query: { path: pagePath } });
+    if (data.ok && data.saved) {
+      state.saved = data.saved;
+      applySaved();
+    }
+  }
 
   function ensureScaffold() {
     if ($('.wk-edit-bar')) return;
@@ -24,6 +53,7 @@
         <button class="wk-btn wk-btn--primary" data-act="save">Сохранить</button>
         <button class="wk-btn" data-act="export">Экспорт JSON</button>
         <button class="wk-btn" data-act="import">Импорт JSON</button>
+        <button class="wk-btn" data-act="history">История</button>
         <button class="wk-btn wk-btn--danger" data-act="reset">Сбросить</button>
         <button class="wk-btn" data-act="exit">Выйти</button>
       </div>`;
@@ -34,8 +64,8 @@
     pin.innerHTML = `
       <div class="wk-pin-dialog">
         <h2>Режим редактирования</h2>
-        <p>Введите PIN-код из 4 цифр для входа в режим редактирования.</p>
-        <input inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="PIN-код">
+        <p>Введите пароль администратора Базы знаний.</p>
+        <input type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль администратора">
         <div class="wk-pin-error"></div>
         <div class="wk-row">
           <button class="wk-btn" data-act="pin-cancel">Отмена</button>
@@ -43,6 +73,19 @@
         </div>
       </div>`;
     document.body.appendChild(pin);
+
+    const history = document.createElement('div');
+    history.className = 'wk-pin-modal wk-history-modal';
+    history.innerHTML = `
+      <div class="wk-pin-dialog" style="max-width:620px">
+        <h2>История изменений</h2>
+        <p>Резервные копии этой страницы. Восстановление создаст ещё одну копию текущей версии.</p>
+        <div class="wk-history-list"></div>
+        <div class="wk-row">
+          <button class="wk-btn" data-act="history-close">Закрыть</button>
+        </div>
+      </div>`;
+    document.body.appendChild(history);
 
     const formula = document.createElement('div');
     formula.className = 'wk-formula-modal';
@@ -74,18 +117,79 @@
     pin.querySelector('[data-act="pin-cancel"]').addEventListener('click', closePin);
     pin.querySelector('[data-act="pin-ok"]').addEventListener('click', submitPin);
     pin.querySelector('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPin(); });
+    history.addEventListener('click', (e) => { if (e.target === history) closeHistory(); });
+    history.querySelector('[data-act="history-close"]').addEventListener('click', closeHistory);
     formula.addEventListener('click', (e) => { if (e.target === formula) closeFormula(); });
     formula.querySelector('[data-act="formula-cancel"]').addEventListener('click', closeFormula);
     formula.querySelector('[data-act="formula-insert"]').addEventListener('click', insertFormula);
     formula.querySelector('textarea').addEventListener('input', renderFormulaPreview);
   }
 
-  function openPin() { ensureScaffold(); $('.wk-pin-modal').classList.add('is-open'); const i=$('.wk-pin-modal input'); i.value=''; $('.wk-pin-error').textContent=''; i.focus(); }
+  function openPin() {
+    ensureScaffold();
+    if (state.authenticated) { enableEdit(); return; }
+    $('.wk-pin-modal').classList.add('is-open');
+    const i = $('.wk-pin-modal input');
+    i.value = '';
+    $('.wk-pin-error').textContent = '';
+    i.focus();
+  }
   function closePin() { $('.wk-pin-modal')?.classList.remove('is-open'); }
-  function submitPin() {
-    const v = $('.wk-pin-modal input').value.trim();
-    if (v === PIN) { closePin(); enableEdit(); }
-    else $('.wk-pin-error').textContent = 'Неверный PIN-код.';
+  async function submitPin() {
+    const modal = $('.wk-pin-modal');
+    const input = modal.querySelector('input');
+    const error = modal.querySelector('.wk-pin-error');
+    const v = input.value;
+    if (!v) { error.textContent = 'Введите пароль.'; return; }
+    error.textContent = 'Проверяю...';
+    const { status, data } = await api('login', { method: 'POST', body: { password: v } });
+    if (status === 200 && data.ok) {
+      state.authenticated = true;
+      state.csrf = data.csrf || '';
+      closePin();
+      enableEdit();
+    } else {
+      error.textContent = data.error || 'Неверный пароль.';
+      input.select();
+    }
+  }
+
+  function closeHistory() { $('.wk-history-modal')?.classList.remove('is-open'); }
+  async function openHistory() {
+    ensureScaffold();
+    if (!state.authenticated) { openPin(); return; }
+    const list = $('.wk-history-list');
+    list.innerHTML = 'Загрузка...';
+    $('.wk-history-modal').classList.add('is-open');
+    const { status, data } = await api('backups', { query: { path: pagePath } });
+    if (status !== 200 || !data.ok) {
+      list.innerHTML = `<div class="wk-pin-error">${escapeHtml(data.error || 'Не удалось загрузить историю.')}</div>`;
+      return;
+    }
+    if (!data.backups.length) {
+      list.innerHTML = '<p class="wk-muted">Резервных копий пока нет.</p>';
+      return;
+    }
+    list.innerHTML = data.backups.map(b => `
+      <div class="wk-history-item">
+        <div><strong>${escapeHtml(b.created_at.replace('T', ' ').replace('Z', ''))}</strong><br><span class="wk-muted">${escapeHtml(b.name)} · ${Math.round(b.size / 1024)} КБ</span></div>
+        <button class="wk-btn" data-restore="${escapeHtml(b.name)}">Восстановить</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-restore]').forEach(btn => btn.addEventListener('click', () => restoreBackup(btn.dataset.restore)));
+  }
+  async function restoreBackup(name) {
+    if (!confirm('Восстановить эту версию? Текущая версия будет сохранена в истории.')) return;
+    const { status, data } = await api('restore', { method: 'POST', body: { path: pagePath, backup: name, csrf: state.csrf } });
+    if (status === 200 && data.ok) location.reload();
+    else if (status === 401) { state.authenticated = false; closeHistory(); openPin(); }
+    else alert(data.error || 'Не удалось восстановить версию.');
+  }
+
+  async function logout() {
+    await api('logout', { method: 'POST' });
+    state.authenticated = false;
+    state.csrf = '';
+    disableEdit();
   }
 
   function enableEdit() {
@@ -107,8 +211,9 @@
     if (act === 'save') save();
     if (act === 'export') exportJson();
     if (act === 'import') importJson();
+    if (act === 'history') openHistory();
     if (act === 'reset') resetEdits();
-    if (act === 'exit') disableEdit();
+    if (act === 'exit') logout();
   }
 
   function setupEditable() {
@@ -391,7 +496,7 @@
     }).filter(s => s.url && s.url !== 'https://');
   }
 
-  function save() {
+  function collectSaved() {
     const title = $('.wk-title');
     const desc = $('.wk-lead');
     const table = $('.wikitable');
@@ -403,10 +508,33 @@
       const body = table.tBodies[0] ? table.tBodies[0].innerHTML : '';
       state.saved.table = { head, body };
     }
-    persist();
-    renderPhotos();
-    const status = $('.wk-edit-bar__status');
-    if (status) { status.textContent = 'Сохранено локально'; setTimeout(()=>status.textContent='Режим редактирования', 1800); }
+  }
+
+  async function save() {
+    collectSaved();
+    if (!state.authenticated) { openPin(); return false; }
+    const statusEl = $('.wk-edit-bar__status');
+    if (statusEl) statusEl.textContent = 'Сохраняю...';
+    const { status, data } = await api('save', {
+      method: 'POST',
+      body: { path: pagePath, saved: state.saved, csrf: state.csrf }
+    });
+    if (status === 200 && data.ok) {
+      if (statusEl) {
+        statusEl.textContent = 'Сохранено на сервере';
+        setTimeout(() => { statusEl.textContent = 'Режим редактирования'; }, 1800);
+      }
+      renderPhotos();
+      return true;
+    }
+    if (status === 401) {
+      state.authenticated = false;
+      if (statusEl) statusEl.textContent = 'Требуется вход';
+      openPin();
+    } else if (statusEl) {
+      statusEl.textContent = 'Ошибка: ' + (data.error || 'не удалось сохранить');
+    }
+    return false;
   }
 
   function applySaved() {
@@ -430,8 +558,9 @@
     renderMath();
   }
 
-  function exportJson() {
-    save();
+  async function exportJson() {
+    collectSaved();
+    if (state.authenticated) await save();
     const blob = new Blob([JSON.stringify({ path: location.pathname, saved: state.saved }, null, 2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -446,11 +575,14 @@
     inp.onchange = () => {
       const f = inp.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
+      r.onload = async () => {
         try {
           const data = JSON.parse(r.result);
           state.saved = data.saved || data;
-          persist(); applySaved(); if (state.on) { setupEditable(); makeSourcesEditable(); }
+          applySaved();
+          if (state.on) { setupEditable(); makeSourcesEditable(); }
+          const ok = await save();
+          if (!ok) alert('Данные загружены, но не сохранены на сервере. Войдите и нажмите «Сохранить».');
         } catch(e) { alert('Не удалось прочитать JSON.'); }
       };
       r.readAsText(f);
@@ -458,10 +590,12 @@
     inp.click();
   }
 
-  function resetEdits() {
-    if (!confirm('Сбросить локальные изменения для этой страницы?')) return;
-    localStorage.removeItem(pathKey);
-    location.reload();
+  async function resetEdits() {
+    if (!confirm('Удалить серверные изменения для этой страницы? Текущая версия будет сохранена в истории.')) return;
+    const { status, data } = await api('delete', { method: 'POST', body: { path: pagePath, csrf: state.csrf } });
+    if (status === 200 && data.ok) { location.reload(); return; }
+    if (status === 401) { state.authenticated = false; openPin(); return; }
+    alert(data.error || 'Не удалось сбросить изменения.');
   }
 
   function renderMath() {
@@ -484,5 +618,8 @@
   }
 
   ensureScaffold();
-  applySaved();
+  (async () => {
+    await checkAuth();
+    await loadServerState();
+  })();
 })();
