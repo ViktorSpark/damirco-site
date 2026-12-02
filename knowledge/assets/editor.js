@@ -146,6 +146,7 @@
     if (status === 200 && data.ok) {
       state.authenticated = true;
       state.csrf = data.csrf || '';
+      error.textContent = '';
       closePin();
       enableEdit();
     } else {

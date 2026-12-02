@@ -890,7 +890,7 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
   <meta name="description" content="{esc(description)}">
   {''.join(seo)}
   <link rel="stylesheet" href="{base}assets/knowledge.css?v=20261202">
-  <link rel="stylesheet" href="{base}assets/editor.css?v=20261203">
+  <link rel="stylesheet" href="{base}assets/editor.css?v=20261204">
   {kb_ld(ld_items)}
 </head>
 <body>
@@ -906,7 +906,7 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
     <div><a href="../index.html">damirco.ru</a></div>
   </div>
 </footer>
-<script src="{base}assets/editor.js?v=20261203"></script>
+<script src="{base}assets/editor.js?v=20261204"></script>
 {KB_METRIKA}
 </body>
 </html>'''
