@@ -18,8 +18,8 @@
     var rect = section.getBoundingClientRect();
     var vh = window.innerHeight || document.documentElement.clientHeight;
 
-    // Section covers the viewport.
-    if (rect.top <= 4 && rect.bottom >= vh - 4) {
+    // Section covers the viewport, or the visitor has already scrolled past it.
+    if ((rect.top <= 4 && rect.bottom >= vh - 4) || rect.bottom <= 0) {
       shown = true;
     }
 
@@ -28,7 +28,7 @@
       fab.classList.add('is-visible');
     }
 
-    // User has scrolled below the section.
+    // User has scrolled below the section: show the comic bubble.
     if (shown && rect.bottom <= 0) {
       fab.classList.add('has-bubble');
     } else {

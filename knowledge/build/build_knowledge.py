@@ -891,7 +891,7 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
   {''.join(seo)}
   <link rel="stylesheet" href="{base}assets/knowledge.css?v=20261202">
   <link rel="stylesheet" href="{base}assets/editor.css?v=20261204">
-  <link rel="stylesheet" href="{base}../assets/agent-fab.css">
+  <link rel="stylesheet" href="{base}../assets/agent-fab.css?v=20261205">
   {kb_ld(ld_items)}
 </head>
 <body>

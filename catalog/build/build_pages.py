@@ -199,7 +199,7 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
   {desc_meta}
   {''.join(seo)}
   <link rel="stylesheet" href="{css}" />
-  <link rel="stylesheet" href="{rel}../assets/agent-fab.css" />
+  <link rel="stylesheet" href="{rel}../assets/agent-fab.css?v=20261205" />
   {extra_head}
   {ld_json(ld_items)}
 </head>
