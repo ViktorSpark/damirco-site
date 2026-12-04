@@ -125,6 +125,7 @@
       margin: 2px 0 0;
       line-height: 1;
     }
+    .msg-label + .msg-body,
     .msg-label + span {
       flex: 1;
       min-width: 0;
@@ -635,12 +636,13 @@
         var msg = document.createElement("div");
         msg.className = "msg";
         msg.appendChild(makeAgentLabel());
-        var body = document.createElement("span");
+        var body = document.createElement("div");
+        body.className = "msg-body";
         msg.appendChild(body);
         typing.appendChild(msg);
         scrollBottom();
         return typeInto(body, text, mode).then(function () {
-          if (after) after(msg);
+          if (after) after(body);
         });
       }
 
