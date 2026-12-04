@@ -891,6 +891,7 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
   {''.join(seo)}
   <link rel="stylesheet" href="{base}assets/knowledge.css?v=20261202">
   <link rel="stylesheet" href="{base}assets/editor.css?v=20261204">
+  <link rel="stylesheet" href="{base}../assets/agent-fab.css">
   {kb_ld(ld_items)}
 </head>
 <body>
@@ -908,6 +909,10 @@ def page_shell(title, description, base, body, active='', canonical='', og_type=
 </footer>
 <script src="{base}assets/editor.js?v=20261204"></script>
 {KB_METRIKA}
+<a class="agent-fab" href="https://viktorspark.github.io/damirco-site/agent/" target="_blank" rel="noopener" aria-label="D: Агент ДАМИР ГРУПП" title="D: Агент ДАМИР ГРУПП" onclick="if(window.ym){{ym(112379313,'reachGoal','agent_open')}}">
+  <span class="agent-fab__hint">Агент ДАМИР ГРУПП</span>
+  <span class="agent-fab__icon"><img src="{base}../images/panda-agent.png" alt="" width="192" height="192" decoding="async"><span class="agent-fab__badge">D:</span></span>
+</a>
 </body>
 </html>'''
 

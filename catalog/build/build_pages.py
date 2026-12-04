@@ -199,6 +199,7 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
   {desc_meta}
   {''.join(seo)}
   <link rel="stylesheet" href="{css}" />
+  <link rel="stylesheet" href="{rel}../assets/agent-fab.css" />
   {extra_head}
   {ld_json(ld_items)}
 </head>
@@ -208,6 +209,10 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
 <footer class="footer"><div class="container">© ДАМИР ГРУПП. Каталог носит информационный характер. Уточняйте наличие и цены у менеджера: <a href="mailto:damirgrupp@mail.ru">damirgrupp@mail.ru</a>, +7 (495) 363-71-60.</div></footer>
 <script src="{js}"></script>
 {METRIKA}
+<a class="agent-fab" href="https://viktorspark.github.io/damirco-site/agent/" target="_blank" rel="noopener" aria-label="D: Агент ДАМИР ГРУПП" title="D: Агент ДАМИР ГРУПП" onclick="if(window.ym){{ym(112379313,'reachGoal','agent_open')}}">
+  <span class="agent-fab__hint">Агент ДАМИР ГРУПП</span>
+  <span class="agent-fab__icon"><img src="{rel}../images/panda-agent.png" alt="" width="192" height="192" decoding="async"><span class="agent-fab__badge">D:</span></span>
+</a>
 </body>
 </html>'''
 
