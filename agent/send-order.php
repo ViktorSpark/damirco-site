@@ -244,7 +244,9 @@ if ($comment !== '') {
     $body .= "Комментарий:\n{$comment}\n\n";
 }
 
-if ($hasOrder) {
+// Если клиент оставил в комментарии тот же состав заказа — не дублируем его.
+$commentHasOrder = !empty($payload['commentHasOrder']);
+if ($hasOrder && !$commentHasOrder) {
     $body .= "Состав заказа:\n{$order}\n\n";
 }
 
