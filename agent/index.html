@@ -2267,7 +2267,8 @@ container.appendChild(wrap);
       var phone = document.querySelector("[data-phone-reveal]");
       if (!phone) return;
       var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-      if (!finePointer) return; // На телефоне работает обычный tel:
+      var coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (!finePointer || coarsePointer) return; // На телефоне работает обычный tel:
 
       phone.addEventListener("click", function (e) {
         e.preventDefault();
