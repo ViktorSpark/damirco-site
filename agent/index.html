@@ -2193,7 +2193,7 @@ container.appendChild(wrap);
             email: emailVal,
             comment: commVal,
             order: orderText,
-            positions: ORDER.length,
+            positions: hadOrder ? ORDER.length : 0,
             commentHasOrder: hadOrder && commVal.indexOf(orderText) !== -1,
             page: location.href,
             _gotcha: gotcha && gotcha.value ? gotcha.value : ""
