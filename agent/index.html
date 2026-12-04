@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ДАМИР ГРУПП — гид</title>
   <meta name="description" content="ДАМИР ГРУПП — системный интегратор крепёжных решений. Гид по ассортименту, испытаниям и документам." />
+  <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
@@ -63,11 +64,19 @@
 
     .avatar-d {
       flex: 0 0 auto;
-      font-family: var(--font-display);
-      font-size: clamp(120px, 20vh, 190px);
-      line-height: 1;
-      color: var(--ink);
-      user-select: none;
+      width: clamp(120px, 20vh, 190px);
+      height: clamp(120px, 20vh, 190px);
+      border-radius: 50%;
+      overflow: hidden;
+      background: #fff;
+      border: 3px solid #1f7a4d;
+      box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    }
+    .avatar-d img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     @media (min-width: 641px) {
@@ -104,15 +113,45 @@
     }
 
     .msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
       margin-top: 18px;
     }
     .msg-label {
-      font-family: var(--font-display);
-      font-size: 1.45em;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      margin: 2px 0 0;
       line-height: 1;
-      color: var(--ink);
+    }
+    .msg-label + span {
+      flex: 1;
+      min-width: 0;
+    }
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 1px solid #e7e8ec;
+    }
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .msg-avatar--user {
+      background: #6b6f76;
+      border-color: #6b6f76;
+      color: #fff;
+      font: 600 11px/1 Inter, -apple-system, "Segoe UI", Arial, sans-serif;
       letter-spacing: .01em;
-      margin-right: .25em;
     }
 
     #choices {
@@ -478,7 +517,7 @@
       .field label, .item-details__head { font-size: 12px; }
       .cat-more, .send-btn { font-size: 1rem; }
       .conversation { flex-direction: column; align-items: flex-start; }
-      .avatar-d { font-size: 96px; }
+      .avatar-d { width: 96px; height: 96px; }
       .screen { justify-content: flex-start; padding-top: 14vh; }
     }
   </style>
@@ -491,13 +530,13 @@
         <span class="brand__tag">гид</span>
       </span>
       <div class="brand__actions">
-        <a class="site-btn" href="http://damirco.ru/" target="_blank" rel="noopener" title="Открыть сайт damirco.ru">Сайт</a>
+        <a class="site-btn" href="https://damirco.ru/" target="_blank" rel="noopener" title="Открыть сайт damirco.ru">Сайт</a>
         <button type="button" class="order-btn order-btn--top" id="order-btn" title="Открыть мой заказ">Заказы (0)</button>
       </div>
     </div>
 
     <div class="conversation">
-      <div class="avatar-d" aria-hidden="true">D:</div>
+      <div class="avatar-d" aria-hidden="true"><img src="panda-face.png" alt=""></div>
       <div class="column">
         <div class="typing" id="typing" aria-live="polite"><span id="greeting"></span></div>
         <div id="choices"></div>
@@ -567,21 +606,35 @@
         });
       }
 
-      function userNameLabel() {
-        if (userName) {
-          var parts = userName.trim().split(/\s+/);
-          return (parts[0][0].toUpperCase() + parts[0].slice(1)) + ":";
-        }
-        return "P:";
+      function makeAgentLabel() {
+        var label = document.createElement("span");
+        label.className = "msg-label";
+        var avatar = document.createElement("span");
+        avatar.className = "msg-avatar msg-avatar--agent";
+        var img = document.createElement("img");
+        img.src = "panda-face-96.png";
+        img.alt = "";
+        img.width = 32;
+        img.height = 32;
+        avatar.appendChild(img);
+        label.appendChild(avatar);
+        return label;
+      }
+
+      function makeUserLabel() {
+        var label = document.createElement("span");
+        label.className = "msg-label";
+        var avatar = document.createElement("span");
+        avatar.className = "msg-avatar msg-avatar--user";
+        avatar.textContent = "Вы";
+        label.appendChild(avatar);
+        return label;
       }
 
       function addMessage(prefix, text, mode, after) {
         var msg = document.createElement("div");
         msg.className = "msg";
-        var label = document.createElement("span");
-        label.className = "msg-label";
-        label.textContent = prefix;
-        msg.appendChild(label);
+        msg.appendChild(makeAgentLabel());
         var body = document.createElement("span");
         msg.appendChild(body);
         typing.appendChild(msg);
@@ -933,10 +986,7 @@
       function userReplied(label) {
         var p = document.createElement("div");
         p.className = "msg";
-        var l = document.createElement("span");
-        l.className = "msg-label";
-        l.textContent = userNameLabel();
-        p.appendChild(l);
+        p.appendChild(makeUserLabel());
         var b = document.createElement("span");
         p.appendChild(b);
         typing.appendChild(p);
@@ -1246,7 +1296,7 @@
 
       function photoBlock(src, alt) {
         if (!src) return null;
-        var BASE = "https://viktorspark.github.io/damirco-site/";
+        var BASE = "/";
         if (typeof src === "string" && src.indexOf(BASE) === 0) src = "../" + src.slice(BASE.length);
         var wrap = document.createElement("div");
         wrap.className = "item-photo";
@@ -1347,7 +1397,7 @@
 
       function photoBlockPlain(src, alt) {
         if (!src) return null;
-        var BASE = "https://viktorspark.github.io/damirco-site/";
+        var BASE = "/";
         if (typeof src === "string" && src.indexOf(BASE) === 0) src = "../" + src.slice(BASE.length);
 
         var wrap = document.createElement("div");
@@ -1717,10 +1767,7 @@ container.appendChild(wrap);
       function showSearch() {
         var d = document.createElement("div");
         d.className = "msg";
-        var l = document.createElement("span");
-        l.className = "msg-label";
-        l.textContent = "D:";
-        d.appendChild(l);
+        d.appendChild(makeAgentLabel());
         var b = document.createElement("span");
         d.appendChild(b);
         typing.appendChild(d);
@@ -1855,10 +1902,7 @@ container.appendChild(wrap);
       function showForm() {
         var d = document.createElement("div");
         d.className = "msg";
-        var l = document.createElement("span");
-        l.className = "msg-label";
-        l.textContent = "D:";
-        d.appendChild(l);
+        d.appendChild(makeAgentLabel());
         var b = document.createElement("span");
         d.appendChild(b);
         typing.appendChild(d);
