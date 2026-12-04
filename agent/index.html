@@ -2271,6 +2271,7 @@ container.appendChild(wrap);
       if (!finePointer || coarsePointer) return; // На телефоне работает обычный tel:
 
       phone.addEventListener("click", function (e) {
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return; // tel: на телефоне
         e.preventDefault();
         e.stopPropagation();
         phone.classList.toggle("is-open");
