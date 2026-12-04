@@ -230,6 +230,16 @@
       color: var(--ink-soft);
       margin-bottom: 2px;
     }
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .send-btn {
       font-family: var(--font-text);
       font-size: .95rem;
@@ -1544,6 +1554,26 @@ container.appendChild(wrap);
         }).join("\n");
       }
 
+      function orderEmailText() {
+        if (!ORDER.length) return "";
+        var total = 0;
+        var lines = ORDER.map(function (r, i) {
+          var price = parseFloat(r.it.p);
+          var lineSum = !isNaN(price) && price > 0 ? price * r.qty : null;
+          if (lineSum !== null) total += lineSum;
+          return (i + 1) + ". " + r.it.t +
+            (r.it.b ? " (" + r.it.b + ")" : "") +
+            " × " + r.qty + " шт" +
+            (lineSum !== null ? " = " + lineSum.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " р." : "");
+        });
+        lines.push("");
+        lines.push("Всего позиций: " + ORDER.length);
+        if (total > 0) {
+          lines.push("Предварительная сумма: " + total.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " р.");
+        }
+        return lines.join("\n");
+      }
+
       function orderFileText() {
         var lines = orderSummaryText().split("\n");
         if (!lines[0]) return "Заказ пуст.";
@@ -1913,7 +1943,8 @@ container.appendChild(wrap);
         var d = document.createElement("div");
         d.className = "msg";
         d.appendChild(makeAgentLabel());
-        var b = document.createElement("span");
+        var b = document.createElement("div");
+        b.className = "msg-body";
         d.appendChild(b);
         typing.appendChild(d);
         scrollBottom();
@@ -1932,7 +1963,7 @@ container.appendChild(wrap);
 
           if (f4.input) {
             f4.input.value = ORDER.length
-              ? "Доброго времени! Прошу выставить счет на следующую продукцию:\n\n" + orderSummaryText()
+              ? "Доброго времени! Прошу выставить счет на следующую продукцию."
               : "";
             f4.input.placeholder = "Например: состав моего заказа предзаполнен, дополните деталями";
             f4.input.rows = 6;
@@ -1945,8 +1976,17 @@ container.appendChild(wrap);
 
           form.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
 
+          var hp = document.createElement("input");
+          hp.type = "text";
+          hp.name = "_gotcha";
+          hp.className = "hp-field";
+          hp.tabIndex = -1;
+          hp.autocomplete = "off";
+          hp.setAttribute("aria-hidden", "true");
+          form.appendChild(hp);
+
           send.addEventListener("click", function () {
-            submitForm(f1.input, f2.input, f3.input, f4.input);
+            submitForm(f1.input, f2.input, f3.input, f4.input, hp);
           });
           root.addEventListener("click", function () {
             if (busy) return;
@@ -1999,18 +2039,22 @@ container.appendChild(wrap);
       }
 
       function sendZayavkaEmail(payload) {
-        if (typeof fetch !== "function") return Promise.reject(new Error("no-fetch"));
-        return fetch("https://formsubmit.co/ajax/damirgrupp@mail.ru", {
+        if (typeof fetch !== "function") return Promise.reject(new Error("Браузер не поддерживает отправку."));
+        return fetch("send-order.php", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify(payload)
         }).then(function (r) {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (!r.ok || !data || !data.ok) {
+              throw new Error((data && data.error) || ("Ошибка сервера: HTTP " + r.status));
+            }
+            return data;
+          });
         });
       }
 
-      function submitForm(name, phone, email, comment) {
+      function submitForm(name, phone, email, comment, gotcha) {
         if (busy) return;
         var nameVal = name.value.trim();
         var phoneVal = phone.value.trim();
@@ -2040,23 +2084,30 @@ container.appendChild(wrap);
 
         var hadOrder = ORDER.length > 0;
         var txt = hadOrder ? orderFileText() : "";
+        var orderText = hadOrder ? orderEmailText() : "";
+        var mailError = "";
 
         addBlank();
         userReplied(summary).then(function () {
           return withTimeout(sendZayavkaEmail({
-            _subject: "Заявка с сайта ДАМИР ГРУПП" + (hadOrder ? " — заказ, " + ORDER.length + " поз." : " — расчёт"),
-            _template: "table",
-            _captcha: "false",
-            _honey: "",
-            Имя: nameVal,
-            Телефон: phoneVal,
-            Email: emailVal,
-            "Комментарий / состав заказа": commVal
-          }), 8000).then(function () { return true; }, function () { return false; });
+            name: nameVal,
+            phone: phoneVal,
+            email: emailVal,
+            comment: commVal,
+            order: orderText,
+            positions: ORDER.length,
+            page: location.href,
+            _gotcha: gotcha && gotcha.value ? gotcha.value : ""
+          }), 15000).then(function () { return true; }, function (err) {
+            mailError = err && err.message ? err.message : "сеть";
+            if (window.console && console.warn) console.warn("Заявка не отправлена:", mailError);
+            return false;
+          });
         }).then(function (mailOk) {
           return addMessage("D: ", mailOk
             ? "Спасибо, " + first + "! Заявка передана менеджерам. Свяжемся в рабочее время: пн–пт 9:00–18:00."
-            : "Спасибо, " + first + "! Заявка собрана, но письмо не отправилось — проверьте сеть. Свяжитесь напрямую: 8 (495) 363-71-60 или damirgrupp@mail.ru.", "type", function (msgEl) {
+            : "Спасибо, " + first + "! Не удалось отправить заявку автоматически. Свяжитесь напрямую: 8 (495) 363-71-60 или damirgrupp@mail.ru." +
+              (hadOrder ? " Заказ можно скачать файлом ниже." : ""), "type", function (msgEl) {
               if (hadOrder) offerOrderDownload(msgEl, txt);
             });
         }).then(function () {
