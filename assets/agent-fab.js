@@ -13,6 +13,8 @@
   }
 
   var shown = false;
+  var bubbleDone = false;
+  var bubbleTimer = null;
 
   function update() {
     var rect = section.getBoundingClientRect();
@@ -28,11 +30,25 @@
       fab.classList.add('is-visible');
     }
 
-    // User has scrolled below the section: show the comic bubble.
+    // User has scrolled below the section: show the comic bubble once.
     if (shown && rect.bottom <= 0) {
-      fab.classList.add('has-bubble');
+      if (!bubbleDone) {
+        fab.classList.add('has-bubble');
+        if (!bubbleTimer) {
+          bubbleTimer = setTimeout(function () {
+            fab.classList.remove('has-bubble');
+            bubbleDone = true;
+            bubbleTimer = null;
+          }, 9000);
+        }
+      }
     } else {
       fab.classList.remove('has-bubble');
+      bubbleDone = false;
+      if (bubbleTimer) {
+        clearTimeout(bubbleTimer);
+        bubbleTimer = null;
+      }
     }
   }
 

@@ -19,6 +19,7 @@
       --ink-soft: #6B6F76;
       --font-display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
       --font-text: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+      --panda-size: clamp(110px, 18vh, 176px);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
@@ -71,8 +72,8 @@
 
     .avatar-d {
       flex: 0 0 auto;
-      width: clamp(120px, 20vh, 190px);
-      height: clamp(120px, 20vh, 190px);
+      width: var(--panda-size);
+      height: var(--panda-size);
       border-radius: 50%;
       overflow: hidden;
       background: #fff;
@@ -95,7 +96,7 @@
         pointer-events: none;
         z-index: 1;
       }
-      .conversation { padding-left: clamp(96px, 14vw, 170px); }
+      .conversation { padding-left: calc(var(--panda-size) + 20px); }
     }
 
     .conversation {
