@@ -60,6 +60,24 @@ function log_line(string $message): void
     );
 }
 
+/**
+ * Локальный архив заявок: страховка на случай, если письмо не дойдёт
+ * или попадёт в спам. Файл лежит вне web-root.
+ */
+function archive(array $record): void
+{
+    $dir = storage_dir('orders');
+    if (!$dir) {
+        return;
+    }
+    $file = $dir . '/' . date('Y-m') . '.jsonl';
+    @file_put_contents(
+        $file,
+        json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL,
+        FILE_APPEND | LOCK_EX
+    );
+}
+
 function clean(string $value, int $max): string
 {
     $value = str_replace(["\r", "\0"], '', $value);
@@ -246,6 +264,20 @@ $headers = [
 
 $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 $sent = @mail(TO_EMAIL, $encodedSubject, $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
+
+archive([
+    'at' => date('c'),
+    'ip' => $ip,
+    'name' => $name,
+    'phone' => $phone,
+    'email' => $email,
+    'comment' => $comment,
+    'order' => $order,
+    'positions' => $positions,
+    'page' => $page,
+    'mail' => $sent ? 'sent' : 'failed',
+    'subject' => $subject,
+]);
 
 if (!$sent) {
     log_line('mail-failed ip=' . $ip . ' subject="' . $subject . '"');
