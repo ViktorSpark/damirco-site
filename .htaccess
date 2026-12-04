@@ -22,8 +22,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(.*)index\.html[\s?] [NC]
   RewriteRule ^ /%1 [R=301,L]
 
-  # 4) www → apex. HTTP → HTTPS настраивается на уровне nginx/ispmanager,
-  # потому что Apache работает за reverse-proxy и не видит %{HTTPS}.
+  # 4) HTTP → HTTPS и www → apex.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 </IfModule>
@@ -50,6 +53,8 @@ ErrorDocument 404 /404.html
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Content-Security-Policy "upgrade-insecure-requests"
 </IfModule>
 
 # Сжатие

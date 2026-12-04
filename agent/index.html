@@ -33,22 +33,29 @@
       min-height: 100svh;
       max-width: 980px;
       margin: 0 auto;
-      padding: 9vh 6vw 90px;
+      padding: calc(9vh + 64px) 6vw 90px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
     .brand {
-      position: absolute;
+      position: fixed;
       top: 0;
       left: 0;
       right: 0;
+      z-index: 60;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      padding: 18px 6vw 0;
+      padding: 14px 6vw;
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(10, 10, 10, .07);
       pointer-events: none;
     }
+    .brand__actions { pointer-events: auto; }
     .brand__name {
       font-family: var(--font-display);
       font-size: 17px;
@@ -83,7 +90,7 @@
       .avatar-d {
         position: fixed;
         top: 50%;
-        left: max(6vw, calc(50vw - 490px + 6vw));
+        left: max(4vw, calc(50vw - 490px + 4vw));
         transform: translateY(-50%);
         pointer-events: none;
         z-index: 1;
@@ -519,7 +526,7 @@
       .cat-more, .send-btn { font-size: 1rem; }
       .conversation { flex-direction: column; align-items: flex-start; }
       .avatar-d { width: 96px; height: 96px; }
-      .screen { justify-content: flex-start; padding-top: 14vh; }
+      .screen { justify-content: flex-start; padding-top: calc(14vh + 64px); }
     }
   </style>
 </head>
@@ -1357,7 +1364,7 @@
             wrap.insertBefore(state.canvases.shaded, modesEl);
             state.ok = true;
             modesEl.style.display = "flex";
-            setMode("drawing");
+            setMode("photo");
           }).catch(function () {
             modesEl.style.display = "none";
             state.canvases = {};
