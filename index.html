@@ -3728,7 +3728,12 @@ fill="#4A8749" /> </svg></a></li><!-- /new soclinks --> </ul> </div> </div> </di
     link.addEventListener('click', function (e) {
       if (!head) return;
       e.preventDefault();
-      head.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      var targetY = head.getBoundingClientRect().top + window.scrollY - 28;
+      var far = Math.abs(targetY - window.scrollY) > 2500;
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: (reduce || far) ? 'auto' : 'smooth'
+      });
       if (window.ym) { try { ym(112379313, 'reachGoal', 'email_to_form'); } catch (err) {} }
     });
   });
