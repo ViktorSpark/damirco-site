@@ -3059,7 +3059,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
     color: #6b6f76; margin: 0;
   }
 
-  #rec3638463901 #leadForm { scroll-margin-top: 140px; }
+  #rec3638463901 #leadForm { scroll-margin-top: 205px; }
   #rec3638463901 .lead-head { scroll-margin-top: 28px; }
   #rec3638463901 .lead-mail { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
   #rec3638463901 .lead-mail__icon { width: 20px; height: 20px; color: #1f7a4d; flex: 0 0 auto; }
@@ -3124,7 +3124,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
   #rec3638463901 .t-input-block:focus-within::after { transform: scaleX(1); }
 
   #rec3638463901 .t-input {
-    width: 100% !important; height: auto !important;
+    width: 100% !important; height: auto;
     border: 0 !important; border-bottom: 2px solid rgba(10,10,10,.16) !important;
     border-radius: 0 !important; background: transparent !important;
     box-shadow: none !important;
@@ -3199,6 +3199,7 @@ const elements=record.querySelectorAll('.t1370 [data-vibeblock-anchor]');const a
       .then(function(d){
         if(d && d.ok){
           form.reset();
+          if(window.damirClearInquiry){window.damirClearInquiry();}
           if(status){status.textContent='Спасибо! Заявка отправлена. Мы свяжемся с вами.';status.style.color='#1b7f3a';} if(window.ym){ym(112379313,'reachGoal','form_submit');}
         } else {
           if(status){status.textContent=(d && d.error) || 'Не удалось отправить заявку. Позвоните нам.';status.style.color='#b00020';}
@@ -3713,6 +3714,62 @@ fill="#4A8749" /> </svg></a></li><!-- /new soclinks --> </ul> </div> </div> </di
   <span class="agent-fab__icon"><img src="images/panda-agent.png" alt="" width="192" height="192" decoding="async"><span class="agent-fab__badge">D:</span></span>
 </a>
 <script src="assets/agent-fab.js?v=20261205b" defer></script>
+<script>
+(function () {
+  // Товары, добавленные в запрос в каталоге, переносим в форму на главной.
+  var INQ_KEY = 'damir-inquiry-v1';
+  function loadItems() {
+    try {
+      var a = JSON.parse(localStorage.getItem(INQ_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function (x) { return x && x.t; }) : [];
+    } catch (e) { return []; }
+  }
+  function buildLetter(items) {
+    var lines = items.map(function (it, i) {
+      return (i + 1) + '. ' + it.t + ' — ___ шт';
+    });
+    return 'Здравствуйте! Прошу вас сообщить наличие, цены, сроки и условия поставки на следующие изделия:\n\n' + lines.join('\n');
+  }
+  function grow(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    var h = Math.max(170, Math.min(ta.scrollHeight + 4, 560));
+    ta.style.height = h + 'px';
+  }
+  var wired = false;
+  function prefill() {
+    var items = loadItems();
+    if (!items.length) return;
+    var ta = document.getElementById('leadComment');
+    if (!ta) return;
+    if (!wired) {
+      wired = true;
+      ta.addEventListener('input', function () { grow(ta); });
+    }
+    var wasPrefilled = ta.getAttribute('data-inquiry-prefill') === '1';
+    if (!ta.value.trim() || wasPrefilled) {
+      ta.value = buildLetter(items);
+      ta.setAttribute('data-inquiry-prefill', '1');
+      grow(ta);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+  window.damirClearInquiry = function () {
+    try { localStorage.removeItem(INQ_KEY); } catch (e) {}
+    var ta = document.getElementById('leadComment');
+    if (ta && ta.getAttribute('data-inquiry-prefill') === '1') {
+      ta.value = '';
+      ta.removeAttribute('data-inquiry-prefill');
+    }
+  };
+  prefill();
+  window.addEventListener('load', prefill);
+  // Если вкладка уже открыта и товары добавили в другой вкладке — подхватим.
+  window.addEventListener('storage', function (e) {
+    if (e.key === INQ_KEY) prefill();
+  });
+})();
+</script>
 <script>
 (function () {
   // Иконки письма на главной ведут не в почтовый клиент, а к форме заявки.

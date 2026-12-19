@@ -148,7 +148,7 @@ if (field('_gotcha') !== '') {
 $name    = field('Name', 100);
 $email   = field('Email', 200);
 $phone   = field('Phone', 40);
-$comment = field('Comment', 4000);
+$comment = field('Comment', 12000);
 
 $errors = [];
 if ($name === '') {

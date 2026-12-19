@@ -142,8 +142,8 @@ def resolve_photo_src(photo, site_root_prefix):
     return site_root_prefix + photo.lstrip('/')
 
 def layout(title, body, rel='', description='', extra_head='', back_href=None, hero_title='', hero_desc='', canonical='', og_type='website', og_image='', breadcrumbs=None, jsonld_extra=None, hero_h1=False):
-    css = rel + 'assets/catalog.css?v=20261202'
-    js = rel + 'assets/catalog.js'
+    css = rel + 'assets/catalog.css?v=20261219'
+    js = rel + 'assets/catalog.js?v=20261219'
     site_root = rel + '../'
     logo = site_root + 'vendor/static.tildacdn.com/tild3836-3065-4361-b230-346163353065/photo.jpg'
     if not back_href:
@@ -166,6 +166,10 @@ def layout(title, body, rel='', description='', extra_head='', back_href=None, h
     <img src="{esc(logo)}" alt="ДАМИР ГРУПП">
   </a>
   {hero_html}
+  <a class="header-inquiry" href="{esc(site_root + 'index.html#leadForm')}" aria-label="Запрос предложения" title="Запрос предложения" onclick="if(window.ym){{ym(112379313,'reachGoal','inquiry_go')}}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"></rect><path d="m3.5 6 8.5 6 8.5-6"></path></svg>
+    <span class="header-inquiry__count" data-inquiry-count hidden>0</span>
+  </a>
 </div></header>'''
     desc_meta = f'<meta name="description" content="{esc(description)}" />' if description else ''
     canonical = (canonical or '').strip()
@@ -588,8 +592,25 @@ document.addEventListener('DOMContentLoaded', function() {{
       <h1>{esc(p["title"])}</h1>
       {('<div class="card-brand">'+esc(brand)+'</div>') if brand else ''}
       <div class="kv">{kv_html}</div>
-      <div style="margin-top:14px"><a class="btn" href="mailto:damirgrupp@mail.ru?subject={html.escape('Запрос по товару: '+p['title'], quote=True)}">Запросить предложение</a></div>
-      <div class="notice">Для заказа и уточнения актуальной цены/наличия отправьте запрос на почту или позвоните +7 (495) 363-71-60.</div>
+      <div class="inquiry" data-inquiry-box data-slug="{esc(p['slug'])}" data-title="{esc(p['title'])}" data-brand="{esc(brand)}" data-sku="{esc(p.get('sku') or '')}">
+        <button type="button" class="btn inquiry-toggle" data-inquiry-open aria-expanded="false">Запросить предложение</button>
+        <form class="inquiry-panel" data-inquiry-panel hidden novalidate>
+          <label class="inquiry-label" for="inquiry-qty">Количество, шт</label>
+          <div class="inquiry-row">
+            <input id="inquiry-qty" class="inquiry-qty" data-inquiry-qty type="number" min="1" step="1" inputmode="numeric" placeholder="___" autocomplete="off">
+            <button type="submit" class="btn inquiry-add" data-inquiry-add>Добавить в запрос</button>
+          </div>
+          <p class="inquiry-hint" data-inquiry-hint>Введите количество и добавьте позицию в запрос. Можно добавить несколько товаров с разных страниц каталога, а затем отправить общий запрос на почту.</p>
+          <div class="inquiry-done" data-inquiry-done hidden>
+            <span>Позиция в запросе: <strong data-inquiry-done-qty></strong></span>
+            <span class="inquiry-done__actions">
+              <a class="inquiry-link" href="../../../index.html#leadForm">Перейти к запросу →</a>
+              <button type="button" class="inquiry-remove" data-inquiry-remove>Убрать из запроса</button>
+            </span>
+          </div>
+        </form>
+      </div>
+      <div class="notice">Добавьте нужные позиции в запрос, затем нажмите на конверт в шапке каталога — откроется форма письма с готовым списком. Или позвоните: +7 (495) 363-71-60.</div>
     </div>
   </div>
   {desc_block}

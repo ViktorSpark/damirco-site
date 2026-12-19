@@ -106,8 +106,143 @@
     onScroll();
   }
 
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStickyCompact);
-  else initStickyCompact();
+  // ---------- Запрос предложения: выбранные товары в localStorage ----------
+  var INQ_KEY = 'damir-inquiry-v1';
+
+  function inqLoad(){
+    try {
+      var a = JSON.parse(localStorage.getItem(INQ_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return x && x.s && x.t; }) : [];
+    } catch(e){ return []; }
+  }
+  function inqSave(list){
+    try { localStorage.setItem(INQ_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function inqIndex(list, slug){
+    for(var i=0; i<list.length; i++){ if(list[i].s === slug) return i; }
+    return -1;
+  }
+  function inqPlural(n){
+    var n10 = n % 10, n100 = n % 100;
+    if(n10 === 1 && n100 !== 11) return n + ' позиция';
+    if(n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return n + ' позиции';
+    return n + ' позиций';
+  }
+  function inqRefreshBadges(bump){
+    var n = inqLoad().length;
+    qsa('[data-inquiry-count]').forEach(function(el){
+      el.textContent = String(n);
+      el.hidden = n === 0;
+      var host = el.closest ? el.closest('.header-inquiry') : el.parentNode;
+      if(host){
+        host.classList.toggle('has-items', n > 0);
+        host.setAttribute('title', n > 0 ? 'Запрос предложения: ' + inqPlural(n) : 'Запрос предложения');
+      }
+      if(bump){
+        if(host){ host.classList.remove('is-bump'); void host.offsetWidth; host.classList.add('is-bump'); }
+        el.classList.remove('is-bump'); void el.offsetWidth; el.classList.add('is-bump');
+      }
+    });
+  }
+  function inqSetupBox(box){
+    var slug = box.getAttribute('data-slug') || '';
+    var openBtn = box.querySelector('[data-inquiry-open]');
+    var panel = box.querySelector('[data-inquiry-panel]');
+    var qty = box.querySelector('[data-inquiry-qty]');
+    var hint = box.querySelector('[data-inquiry-hint]');
+    var hintDefault = hint ? hint.textContent : '';
+    var addBtn = box.querySelector('[data-inquiry-add]');
+    var removeBtn = box.querySelector('[data-inquiry-remove]');
+    var done = box.querySelector('[data-inquiry-done]');
+    var doneQty = box.querySelector('[data-inquiry-done-qty]');
+    if(!openBtn || !panel || !qty) return;
+
+    function currentItem(){
+      var list = inqLoad();
+      var i = inqIndex(list, slug);
+      return i >= 0 ? list[i] : null;
+    }
+    function sync(){
+      var item = currentItem();
+      openBtn.textContent = item ? 'В запросе ✓' : 'Запросить предложение';
+      openBtn.classList.toggle('is-added', !!item);
+      openBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      if(addBtn) addBtn.textContent = item ? 'Обновить количество' : 'Добавить в запрос';
+      if(removeBtn) removeBtn.hidden = !item;
+      if(done) done.hidden = !item;
+      if(item && doneQty) doneQty.textContent = item.q ? (item.q + ' шт') : 'количество уточним в письме';
+      if(item && document.activeElement !== qty) qty.value = item.q || '';
+      if(!item && document.activeElement !== qty) qty.value = '';
+    }
+    function setError(msg){
+      if(!hint) return;
+      hint.textContent = msg || hintDefault;
+      hint.classList.toggle('is-error', !!msg);
+    }
+
+    openBtn.addEventListener('click', function(){
+      panel.hidden = !panel.hidden;
+      openBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      if(!panel.hidden){
+        sync();
+        setError('');
+        try { qty.focus(); } catch(e){}
+        if(panel.getBoundingClientRect && panel.getBoundingClientRect().bottom > window.innerHeight){
+          panel.scrollIntoView({block:'nearest'});
+        }
+      }
+    });
+
+    panel.addEventListener('submit', function(e){
+      e.preventDefault();
+      var n = parseInt(qty.value, 10);
+      if(!n || n < 1){
+        setError('Укажите количество — целое число от 1.');
+        try { qty.focus(); } catch(err){}
+        return;
+      }
+      var list = inqLoad();
+      var i = inqIndex(list, slug);
+      var item = {
+        s: slug,
+        t: box.getAttribute('data-title') || '',
+        b: box.getAttribute('data-brand') || '',
+        sku: box.getAttribute('data-sku') || '',
+        q: n
+      };
+      if(i >= 0) list[i] = item; else list.push(item);
+      inqSave(list);
+      setError('');
+      sync();
+      inqRefreshBadges(true);
+      if(window.ym){ try { ym(112379313, 'reachGoal', 'inquiry_add'); } catch(err){} }
+    });
+
+    if(removeBtn){
+      removeBtn.addEventListener('click', function(){
+        var list = inqLoad().filter(function(x){ return x.s !== slug; });
+        inqSave(list);
+        panel.hidden = true;
+        sync();
+        inqRefreshBadges(true);
+      });
+    }
+
+    box.addEventListener('inquiry:sync', sync);
+    sync();
+  }
+  function initInquiry(){
+    qsa('[data-inquiry-box]').forEach(inqSetupBox);
+    inqRefreshBadges(false);
+    window.addEventListener('storage', function(e){
+      if(e.key === INQ_KEY){ inqRefreshBadges(false); qsa('[data-inquiry-box]').forEach(function(box){ var btn = box.querySelector('[data-inquiry-open]'); if(btn) btn.dispatchEvent(new CustomEvent('inquiry:sync')); }); }
+    });
+  }
+  window.DamirInquiry = { load: inqLoad, save: inqSave, count: function(){ return inqLoad().length; }, refresh: inqRefreshBadges };
+
+  function initAll(){ initStickyCompact(); initInquiry(); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+  else initAll();
 
   window.DamirCatalog = { initSearch, initPopular, renderGrid, loadJSON, esc };
 })();
