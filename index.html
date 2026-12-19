@@ -3726,7 +3726,9 @@ fill="#4A8749" /> </svg></a></li><!-- /new soclinks --> </ul> </div> </div> </di
   }
   function buildLetter(items) {
     var lines = items.map(function (it, i) {
-      return (i + 1) + '. ' + it.t + ' — ___ шт';
+      var qty = parseInt(it.q, 10);
+      var qtyText = qty > 0 ? qty + ' шт' : '___ шт';
+      return (i + 1) + '. ' + it.t + ' — ' + qtyText;
     });
     return 'Здравствуйте! Прошу вас сообщить наличие, цены, сроки и условия поставки на следующие изделия:\n\n' + lines.join('\n');
   }
