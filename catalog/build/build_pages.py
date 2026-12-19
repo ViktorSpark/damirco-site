@@ -559,7 +559,6 @@ document.addEventListener('DOMContentLoaded', function() {{
         price_html = price_main + (f' <span class="price-old">{esc(fmt_price(price_old))}</span>' if price_old else '')
         kv.append(('Цена', price_html))
         if p.get('quantity'): kv.append(('Наличие', esc(p['quantity'])))
-        if p.get('url'): kv.append(('Страница на сайте', f'<a href="{esc(p["url"])}" target="_blank" rel="noopener">Открыть</a>'))
         kv_html = ''.join(f'<div>{k}</div><div>{v}</div>' for k,v in kv)
 
         desc = (p.get('description') or '').strip()
