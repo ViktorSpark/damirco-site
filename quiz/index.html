@@ -4,17 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow" />
-  <title>15 вопросов, которые помогут нам стать лучше для вас — ООО «ДАМИР ГРУПП»</title>
-  <meta name="description" content="Квиз-опрос для клиентов ДАМИР ГРУПП: планы объектов, приоритеты в крепеже, скорость и сервис, автоматизация.">
-  <!--
-    Заготовка для интеграции в сайт damirco.ru.
-    В сессии по разработке сайта добавить:
-      - JS: пошаговое отображение, прогресс-бар, валидация, отправка данных;
-      - оживлённую и озвученную панду в .panda-slot (data-slot="panda");
-      - картинки в .image-slot (data-slot="image-*");
-      - реальный action/обработчик формы вместо заглушки.
-    Все смысловые блоки размечены data-атрибутами, JS-логика намеренно не включена.
-  -->
+  <meta name="description" content="Квиз для клиентов ДАМИР ГРУПП: соберём ваш профиль закупщика за пару минут и подберём крепёж под ваши задачи.">
+  <title>Соберём ваш профиль закупщика — квиз ДАМИР ГРУПП</title>
   <style>
     :root {
       --navy: #102a43;
@@ -22,660 +13,1047 @@
       --blue: #2b6cb0;
       --orange: #f28c28;
       --orange-dark: #d97316;
+      --green: #1f8a4c;
       --bg: #f5f7fa;
       --card: #ffffff;
       --text: #1f2d3d;
       --muted: #62778c;
       --border: #dce4ec;
       --radius: 16px;
+      --shadow: 0 12px 30px -18px rgba(16, 42, 67, .25);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(1100px 560px at 85% -10%, #e6eff8 0%, rgba(230, 239, 248, 0) 60%), var(--bg);
       color: var(--text);
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
-    .hero {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 32px 28px;
-      position: relative;
-      overflow: hidden;
+    [hidden] { display: none !important; }
+    button { font-family: inherit; }
+    a { color: var(--blue); }
+
+    /* --- top bar --- */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .hero__brand {
-      display: inline-block;
-      font-size: 13px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--orange);
-      font-weight: 700;
-      margin-bottom: 12px;
+    .topbar__inner {
+      max-width: 1040px; margin: 0 auto; padding: 11px 20px;
+      display: flex; align-items: center; gap: 18px; min-height: 54px;
     }
-    .hero h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; }
-    .hero p { margin: 0 0 18px; color: #d6e2ee; max-width: 620px; }
-    .hero__meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #cfe0ef; }
-    .pill {
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 999px;
-      padding: 5px 12px;
+    .topbar__brand {
+      border: 0; background: none; padding: 0; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--navy); white-space: nowrap;
     }
-    .panda-slot, .image-slot {
-      border: 2px dashed rgba(242,140,40,.55);
-      border-radius: 12px;
-      background: rgba(255,255,255,.06);
-      color: #f6c892;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 13px;
-      min-height: 88px;
-      padding: 12px;
-      margin-top: 18px;
+    .topbar__brand span { color: var(--orange-dark); }
+    .topbar__progress { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: 1; max-width: 520px; }
+    .topbar__label { font-size: 13px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .progress { flex: 1; height: 8px; border-radius: 999px; background: #e3ebf3; overflow: hidden; min-width: 80px; }
+    .progress__bar {
+      height: 100%; width: 0; border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), #ffb45c);
+      transition: width .4s cubic-bezier(.2, .8, .2, 1);
     }
-    .panda-slot--hero { position: absolute; right: 24px; bottom: 24px; width: 150px; min-height: 150px; border-radius: 50%; }
-    .progress-slot {
-      margin: 18px 0 8px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 26px;
-      margin-top: 20px;
-      box-shadow: 0 2px 10px rgba(16,42,67,.04);
-    }
-    .section--bonus { border-color: #f6c892; background: #fffaf3; }
-    .section--contacts { border-color: var(--blue); background: #f0f6fc; }
-    .section__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
-    .section__num {
-      font-size: 12px; font-weight: 800; letter-spacing: .08em;
-      color: var(--orange-dark); text-transform: uppercase;
-    }
-    .section h2 { margin: 0; font-size: 21px; color: var(--navy); }
-    .section__desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-    .question {
-      border: 0;
-      border-top: 1px solid var(--border);
-      padding: 20px 0 6px;
-      margin: 0;
-    }
-    .question:first-of-type { border-top: 0; padding-top: 8px; }
-    .question legend {
-      padding: 0;
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--navy);
-      margin-bottom: 12px;
-    }
-    .q-num {
-      display: inline-block;
-      min-width: 30px;
-      color: var(--orange-dark);
-      font-weight: 800;
-    }
-    .q-hint { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .options { display: grid; gap: 8px; }
-    .options--inline { display: flex; flex-wrap: wrap; gap: 8px; }
-    .option {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      cursor: pointer;
-      transition: border-color .15s, background .15s;
-      font-size: 14px;
-    }
-    .option:hover { border-color: var(--blue); background: #f7fbff; }
-    .option input { margin-top: 3px; accent-color: var(--orange); flex: none; }
-    .options--inline .option { align-items: center; padding: 8px 12px; }
-    .scale { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .scale__point {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      background: #fff;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .scale__point:hover { border-color: var(--orange); background: #fff8ef; }
-    .scale__point input { margin-right: 4px; accent-color: var(--orange); }
-    .scale__legend {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .custom {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .custom label { display: block; margin-bottom: 4px; }
-    .custom input[type="text"], .custom input[type="email"] {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--text);
-      background: #fff;
-    }
-    .custom input:focus, .field input:focus, .field textarea:focus {
-      outline: 2px solid rgba(242,140,40,.45);
-      border-color: var(--orange);
-    }
-    .fields { display: grid; gap: 14px; }
-    .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; color: var(--navy); }
-    .field input[type="text"], .field input[type="email"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .submit-row { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 26px 16px 60px; }
+    footer { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .screen.is-active { animation: screenIn .35s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* --- buttons --- */
     .btn {
-      background: var(--orange);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 13px 28px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; border-radius: 12px; padding: 12px 24px;
+      font: inherit; font-size: 15px; font-weight: 700; line-height: 1.25;
+      cursor: pointer; color: #fff; background: var(--orange);
+      box-shadow: 0 10px 20px -12px rgba(242, 140, 40, .9);
+      transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+      text-decoration: none;
     }
     .btn:hover { background: var(--orange-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 3px solid rgba(242, 140, 40, .4); outline-offset: 2px; }
+    .btn[disabled] { opacity: .65; cursor: default; box-shadow: none; }
+    .btn--lg { padding: 15px 30px; font-size: 16px; border-radius: 14px; }
+    .btn--ghost { background: #fff; color: var(--navy); border: 1.5px solid #c9d5e2; box-shadow: none; }
+    .btn--ghost:hover { background: #eef5fb; }
+
+    /* --- intro hero --- */
+    .hero {
+      position: relative; overflow: hidden;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(220px, .85fr);
+      gap: 24px; align-items: center;
+      padding: clamp(24px, 4vw, 48px); border-radius: 26px;
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3d5e 100%);
+      color: #fff; box-shadow: 0 24px 60px -28px rgba(16, 42, 67, .55);
+    }
+    .hero::before {
+      content: ""; position: absolute; right: -120px; top: -140px; width: 420px; height: 420px;
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(242, 140, 40, .22), rgba(242, 140, 40, 0) 70%);
+    }
+    .hero__content { position: relative; z-index: 1; }
+    .hero__brand {
+      display: inline-block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+      color: #ffb45c; font-weight: 800; margin-bottom: 14px;
+    }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; }
+    .hero__lead { margin: 0 0 18px; color: #d6e2ee; font-size: clamp(15px, 1.5vw, 17px); max-width: 560px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+    .pill {
+      background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; color: #dbe7f2;
+    }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero__note { margin: 14px 0 0; font-size: 13px; color: #a9c0d6; max-width: 520px; }
+    .hero__panda { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .hero__panda picture {
+      display: block; width: min(280px, 100%); aspect-ratio: 1 / 1; overflow: hidden;
+      border-radius: 28px; background: #f6f6f6; border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 22px 44px -16px rgba(0, 0, 0, .45);
+    }
+    .hero__panda img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .bubble {
+      position: relative; background: #fff; color: var(--navy); border-radius: 16px;
+      padding: 11px 15px; font-size: 14px; line-height: 1.4; font-weight: 600;
+      text-align: center; box-shadow: 0 12px 26px rgba(0, 0, 0, .2); max-width: 260px;
+    }
+    .bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px;
+      background: #fff; transform: translateX(-50%) rotate(45deg);
+    }
+    .hero .btn--ghost { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .35); }
+    .hero .btn--ghost:hover { background: rgba(255, 255, 255, .16); }
+
+    /* --- quiz --- */
+    .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: start; }
+    .quiz-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: clamp(20px, 3vw, 34px); box-shadow: var(--shadow);
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .quiz-section { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--orange-dark); }
+    .quiz-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .quiz-section-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+    .quiz-question {
+      margin: 0; font-size: clamp(21px, 2.5vw, 27px); line-height: 1.25;
+      letter-spacing: -.01em; color: var(--navy); font-weight: 800;
+    }
+    .quiz-question:focus { outline: none; }
+    .quiz-question .q-num { color: var(--orange-dark); margin-right: 8px; }
+    .quiz-hint { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+    .quiz-answer { margin-top: 22px; }
+    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .opt {
+      position: relative; display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: #fff; cursor: pointer; font-size: 14px; line-height: 1.4; color: var(--text);
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; user-select: none;
+    }
+    .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .opt:hover { border-color: #f3b878; background: #fffaf3; }
+    .opt__mark {
+      flex: 0 0 20px; width: 20px; height: 20px; margin-top: 1px;
+      border: 2px solid #b9c7d6; border-radius: 50%; background: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: border-color .15s, background .15s;
+    }
+    .opt--check .opt__mark { border-radius: 6px; }
+    .opt.is-checked { border-color: var(--orange); background: #fff6ec; box-shadow: 0 6px 16px -10px rgba(242, 140, 40, .6); }
+    .opt.is-checked .opt__mark { border-color: var(--orange); background: var(--orange); }
+    .opt--radio.is-checked .opt__mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+    .opt--check.is-checked .opt__mark::after {
+      content: ""; width: 10px; height: 6px;
+      border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+    .custom { margin-top: 16px; }
+    .custom label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted); }
+    .custom input {
+      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+      font: inherit; font-size: 14px; color: var(--text); background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .custom input:focus, .field input:focus {
+      outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 140, 40, .2);
+    }
+    .quiz-actions {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .quiz-actions__spacer { flex: 1; }
+    .scale-box {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      padding: 18px; border: 1.5px solid var(--border); border-radius: 16px; background: #fbfcfe;
+    }
+    .scale-value {
+      flex: 0 0 88px; width: 88px; height: 88px; border-radius: 50%;
+      background: #fff7ee; border: 2px solid #f6c892; color: var(--orange-dark);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; line-height: 1;
+    }
+    .scale-value b { font-size: 34px; }
+    .scale-value small { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .scale-track { flex: 1; min-width: 220px; }
+    .scale-range { width: 100%; height: 30px; margin: 0; accent-color: var(--orange); cursor: pointer; }
+    .scale-labels { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* --- panda side --- */
+    .quiz-side { position: sticky; top: 82px; }
+    .panda-card {
+      display: flex; flex-direction: column-reverse; align-items: center; gap: 12px;
+      background: #fff; border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px 14px 10px; box-shadow: var(--shadow); text-align: center;
+    }
+    .panda-pic {
+      display: block; width: 200px; max-width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 20px; overflow: hidden; background: #f6f6f6;
+    }
+    .panda-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .panda-bubble {
+      position: relative; background: #fff7ee; border: 1.5px solid #f6c892; border-radius: 14px;
+      padding: 10px 12px; font-size: 13.5px; line-height: 1.4; font-weight: 600; color: var(--navy);
+      min-height: 58px; display: flex; align-items: center; justify-content: center; width: 100%;
+    }
+    .panda-bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px;
+      background: #fff7ee; border-right: 1.5px solid #f6c892; border-bottom: 1.5px solid #f6c892;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .panda-bubble.is-pop { animation: bubblePop .35s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes bubblePop { 0% { transform: scale(.94); opacity: .6; } 100% { transform: scale(1); opacity: 1; } }
+    .panda-pic { display: block; }
+    .panda-pic.is-hop { animation: pandaHop .5s ease; }
+    @keyframes pandaHop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-8px) rotate(-1.5deg); } 70% { transform: translateY(-2px); } }
+
+    /* --- bonus invite --- */
+    .bonus-card {
+      max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #f6d8b6;
+      border-radius: 24px; padding: clamp(24px, 4vw, 42px); text-align: center; box-shadow: var(--shadow);
+    }
+    .bonus-card picture {
+      display: block; width: 140px; aspect-ratio: 1 / 1; margin: 0 auto 12px;
+      border-radius: 24px; overflow: hidden; background: #f6f6f6;
+    }
+    .bonus-card picture img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--orange-dark); margin-bottom: 8px;
+    }
+    .bonus-card h2 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; color: var(--navy); }
+    .bonus-card p { margin: 0 auto 22px; max-width: 560px; color: var(--muted); font-size: 15px; }
+    .bonus-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .bonus-back { margin-top: 18px; }
+
+    /* --- result --- */
+    .result-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--navy) 0%, #173a5a 100%);
+      color: #fff; border-radius: 24px; padding: clamp(22px, 4vw, 40px);
+      box-shadow: 0 24px 60px -28px rgba(16, 42, 67, .55);
+    }
+    .result-card::before {
+      content: ""; position: absolute; right: -100px; top: -120px; width: 360px; height: 360px;
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(242, 140, 40, .22), rgba(242, 140, 40, 0) 70%);
+    }
+    .result-card > * { position: relative; z-index: 1; }
+    .result-card .eyebrow { color: #ffb45c; }
+    .result-title { margin: 0 0 8px; font-size: clamp(26px, 3.8vw, 42px); line-height: 1.1; letter-spacing: -.02em; }
+    .result-sub { margin: 0; color: #d6e2ee; font-size: 15px; max-width: 640px; }
+    .result-note { margin: 12px 0 0; font-size: 13px; color: #9fb9d0; }
+    .result-block { margin-top: 20px; }
+    .result-label { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #9fb9d0; margin-bottom: 8px; }
+    .rbadges, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rbadge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(242, 140, 40, .16); border: 1px solid rgba(242, 140, 40, .5);
+      color: #ffd2a1; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700;
+    }
+    .chip {
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .22); color: #fff; border-radius: 999px;
+      padding: 7px 12px; font-size: 13px; font-weight: 600;
+    }
+    .result-rows { display: grid; gap: 8px; }
+    .result-row { font-size: 14px; color: #d6e2ee; }
+    .result-row b { color: #fff; font-weight: 700; }
+    .edit-link { margin-top: 22px; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #9fc1e0; text-decoration: underline; cursor: pointer; }
+    .edit-link:hover { color: #fff; }
+
+    .contact-card {
+      margin-top: 20px; background: #fff; border: 1px solid var(--border); border-radius: 22px;
+      padding: clamp(20px, 3vw, 30px); box-shadow: var(--shadow);
+    }
+    .contact-card h3 { margin: 0 0 4px; font-size: 20px; color: var(--navy); }
+    .contact-card__lead { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field--wide { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: var(--navy); }
+    .field input {
+      width: 100%; padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 10px;
+      font: inherit; font-size: 15px; color: var(--text); background: #fff;
+    }
+    .field input.is-error { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192, 57, 43, .15); }
+    .chans { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt--pill { align-items: center; padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; gap: 0; }
+    .opt--pill .opt__mark { display: none; }
+    .opt--pill.is-checked { background: #fff3e5; border-color: var(--orange); color: var(--orange-dark); }
+    .submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
     .submit-note { font-size: 13px; color: var(--muted); }
-    .submit-note a { color: var(--blue); }
     .submit-status { flex-basis: 100%; font-size: 14px; line-height: 1.45; min-height: 1.2em; }
     .submit-status.is-success { color: #1e7e34; font-weight: 600; }
     .submit-status.is-error { color: #b3261e; font-weight: 600; }
-    .field input.is-error { border-color: #b3261e; outline: 2px solid rgba(179,38,30,.2); }
-    .btn[disabled] { opacity: .7; cursor: default; }
+    .privacy { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+    .privacy a { color: var(--blue); }
     .hp-field { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
-    @media (max-width: 600px) {
-      .hero { padding: 24px 18px; }
-      .panda-slot--hero { position: static; width: auto; border-radius: 12px; }
-      .section { padding: 18px 16px; }
+
+    .success-card {
+      margin-top: 20px; background: #fff; border: 1.5px solid #bfe3cb; border-radius: 22px;
+      padding: clamp(22px, 3vw, 34px); text-align: center; box-shadow: var(--shadow);
+    }
+    .success-icon {
+      width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%;
+      background: #e7f6ec; color: #1e7e34; font-size: 28px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .success-card h3 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
+    .success-card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero__panda { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .hero__panda picture { width: 140px; border-radius: 20px; }
+      .bubble { text-align: left; max-width: 240px; }
+      .bubble::after { display: none; }
+      .quiz-layout { grid-template-columns: 1fr; }
+      .quiz-side { order: -1; position: static; }
+      .panda-card { flex-direction: row; text-align: left; padding: 10px 12px; border-radius: 16px; }
+      .panda-pic { width: 76px; flex: 0 0 76px; border-radius: 12px; }
+      .panda-bubble { flex: 1; min-height: 0; padding: 9px 11px; font-size: 13px; }
+      .panda-bubble::after { display: none; }
+    }
+    @media (max-width: 640px) {
+      .opts { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      .topbar__inner { padding: 10px 14px; gap: 10px; }
+      .topbar__brand { font-size: 11px; }
+      .topbar__label { font-size: 12px; }
+      .wrap { padding: 18px 12px 48px; }
+      .quiz-actions { flex-direction: column-reverse; align-items: stretch; }
+      .quiz-actions .btn { width: 100%; }
+      .quiz-actions__spacer { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header class="hero" data-block="intro">
-    <span class="hero__brand">ООО «ДАМИР ГРУПП» · крепёж, метизы, инструмент</span>
-    <h1>15 вопросов, которые помогут нам стать лучше для вас</h1>
-    <p>Нам важно не просто отгрузить партию, а понять ваши объекты, планы и ритм работы. Пара минут — и следующие предложения будем собирать именно под вашу задачу. Спасибо, что с нами!</p>
-    <div class="hero__meta">
-      <span class="pill">15 основных вопросов</span>
-      <span class="pill">+ 3 бонусных про автоматизацию</span>
-      <span class="pill">Свой вариант ответа — в каждом вопросе</span>
+<header class="topbar">
+  <div class="topbar__inner">
+    <button type="button" class="topbar__brand" id="top-brand" title="К началу">ООО «ДАМИР ГРУПП» <span>· квиз</span></button>
+    <div class="topbar__progress" id="top-progress" hidden>
+      <span class="topbar__label" id="progress-label">Вопрос 1 из 15</span>
+      <div class="progress"><div class="progress__bar" id="progress-bar"></div></div>
     </div>
-    <!-- TODO: заменить на оживлённую и озвученную панду (анимация + звук добавляются в сессии по разработке сайта) -->
-    <div class="panda-slot panda-slot--hero" data-slot="panda" data-mood="welcome">Место для панды-ведущей</div>
-  </header>
+  </div>
+</header>
 
-  <!-- TODO: прогресс-бар / счётчик шагов подключается JS в сессии по разработке сайта -->
-  <div class="progress-slot" data-slot="progress">Прогресс прохождения появится здесь</div>
+<main class="wrap">
 
-  <form id="client-quiz" data-quiz="damir-client-15" action="send.php" method="post">
-    <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-    <!-- ============================================================
-         РАЗДЕЛ 1. О ВАС И ВАШИХ ЗАДАЧАХ (вопросы 1–3)
-         ============================================================ -->
-    <section class="section" data-section="1" data-section-title="О вас и ваших задачах">
-      <div class="section__head"><span class="section__num">Раздел 1</span><h2>О вас и ваших задачах</h2></div>
-      <p class="section__desc">Чтобы предлагать то, что действительно закрывает ваши позиции, а не лишний каталог.</p>
-      <!-- TODO: картинка к разделу -->
-      <div class="image-slot" data-slot="image-section-1">Место для иллюстрации раздела 1</div>
-
-      <fieldset class="question" data-question="1" data-type="radio">
-        <legend><span class="q-num">01</span> Как бы вы коротко охарактеризовали свою компанию и роль в закупках?<span class="q-hint">Один вариант</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q1" value="Генподрядная организация"> Генподрядная организация</label>
-          <label class="option"><input type="radio" name="q1" value="Субподряд / монтажная организация"> Субподряд / монтажная организация</label>
-          <label class="option"><input type="radio" name="q1" value="Отдел снабжения / закупок"> Отдел снабжения / закупок</label>
-          <label class="option"><input type="radio" name="q1" value="Торговля / перепродажа крепежа"> Торговля / перепродажа крепежа</label>
-          <label class="option"><input type="radio" name="q1" value="Проектная / инжиниринговая организация"> Проектная / инжиниринговая организация</label>
-          <label class="option"><input type="radio" name="q1" value="Частный заказчик / ремонт объектов"> Частный заказчик / ремонт объектов</label>
+  <!-- ЭКРАН 1: ИНТРО -->
+  <section class="screen is-active" id="screen-intro">
+    <div class="hero">
+      <div class="hero__content">
+        <span class="hero__brand">ООО «ДАМИР ГРУПП» · крепёж, метизы, инструмент</span>
+        <h1>Соберём ваш профиль закупщика</h1>
+        <p class="hero__lead">Ответьте на несколько коротких вопросов — в конце покажем ваш профиль и приоритеты, а мы подготовим подборку и предложение под ваши задачи.</p>
+        <div class="pills">
+          <span class="pill">~2 минуты</span>
+          <span class="pill">15 вопросов + 3 бонусных</span>
+          <span class="pill">Свой вариант в каждом вопросе</span>
         </div>
-        <div class="custom"><label for="q1_custom">Свой вариант ответа</label><input id="q1_custom" type="text" name="q1_custom" placeholder="Напишите, как удобнее вам"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="2" data-type="checkbox">
-        <legend><span class="q-num">02</span> Какие направления работ для вас приоритетны сейчас?<span class="q-hint">Можно отметить несколько</span></legend>
-        <div class="options">
-          <label class="option"><input type="checkbox" name="q2" value="Жилое строительство"> Жилое строительство</label>
-          <label class="option"><input type="checkbox" name="q2" value="Коммерческое и промышленное строительство"> Коммерческое и промышленное строительство</label>
-          <label class="option"><input type="checkbox" name="q2" value="Ремонт и реконструкция"> Ремонт и реконструкция</label>
-          <label class="option"><input type="checkbox" name="q2" value="Инженерные сети и монтаж"> Инженерные сети и монтаж</label>
-          <label class="option"><input type="checkbox" name="q2" value="Фасадные работы и утепление"> Фасадные работы и утепление</label>
-          <label class="option"><input type="checkbox" name="q2" value="Металлоконструкции"> Металлоконструкции</label>
+        <div class="hero__actions">
+          <button class="btn btn--lg" id="btn-start" type="button">Начать</button>
+          <button class="btn btn--ghost btn--lg" id="btn-continue" type="button" hidden>Продолжить</button>
         </div>
-        <div class="custom"><label for="q2_custom">Свой вариант ответа</label><input id="q2_custom" type="text" name="q2_custom" placeholder="Другое направление"></div>
-      </fieldset>
+        <p class="hero__note" id="intro-note">Вопросы можно пропускать. Ответы уйдут только после вашего подтверждения в конце.</p>
+      </div>
+      <div class="hero__panda">
+        <div class="bubble">Привет! Я помогу собрать ваш профиль. Поехали?</div>
+        <picture>
+          <source srcset="assets/panda.webp" type="image/webp">
+          <img src="assets/panda.png" alt="Панда ДАМИР ГРУПП" width="520" height="520">
+        </picture>
+      </div>
+    </div>
+  </section>
 
-      <fieldset class="question" data-question="3" data-type="radio">
-        <legend><span class="q-num">03</span> Кто обычно принимает решение по закупке крепежа?<span class="q-hint">Один вариант</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q3" value="Я сам(а)"> Я сам(а)</label>
-          <label class="option"><input type="radio" name="q3" value="Отдел снабжения"> Отдел снабжения</label>
-          <label class="option"><input type="radio" name="q3" value="Руководитель проекта / прораб"> Руководитель проекта / прораб</label>
-          <label class="option"><input type="radio" name="q3" value="Согласуем с финансами / бухгалтерией"> Согласуем с финансами / бухгалтерией</label>
-          <label class="option"><input type="radio" name="q3" value="Решение принимает подрядчик"> Решение принимает подрядчик</label>
+  <!-- ЭКРАН 2: ВОПРОС -->
+  <section class="screen" id="screen-quiz" hidden>
+    <div class="quiz-layout">
+      <div class="quiz-main">
+        <div class="quiz-card">
+          <div class="quiz-meta">
+            <span class="quiz-section" id="quiz-section"></span>
+            <span class="quiz-count" id="quiz-count"></span>
+          </div>
+          <p class="quiz-section-desc" id="quiz-section-desc"></p>
+          <h2 class="quiz-question" id="quiz-question" tabindex="-1"></h2>
+          <p class="quiz-hint" id="quiz-hint" hidden></p>
+          <div class="quiz-answer" id="quiz-answer"></div>
+          <div class="custom" id="quiz-custom-wrap">
+            <label id="quiz-custom-label" for="quiz-custom"></label>
+            <input id="quiz-custom" type="text" autocomplete="off">
+          </div>
+          <div class="quiz-actions">
+            <button class="btn btn--ghost" id="btn-back" type="button">← Назад</button>
+            <span class="quiz-actions__spacer"></span>
+            <button class="btn" id="btn-next" type="button">Далее →</button>
+          </div>
         </div>
-        <div class="custom"><label for="q3_custom">Свой вариант ответа</label><input id="q3_custom" type="text" name="q3_custom" placeholder="Как устроено у вас"></div>
-      </fieldset>
-    </section>
-
-    <!-- ============================================================
-         РАЗДЕЛ 2. ПЛАНЫ И ОБЪЁМЫ (вопросы 4–6)
-         ============================================================ -->
-    <section class="section" data-section="2" data-section-title="Планы по объектам и закупкам">
-      <div class="section__head"><span class="section__num">Раздел 2</span><h2>Планы по объектам и закупкам</h2></div>
-      <p class="section__desc">Планы по завершению объектов ремонта/строительства в этом году и в первом квартале следующего — чтобы заранее держать нужный товар и сроки.</p>
-      <div class="image-slot" data-slot="image-section-2">Место для иллюстрации раздела 2</div>
-
-      <fieldset class="question" data-question="4" data-type="radio">
-        <legend><span class="q-num">04</span> Какие планы по завершению объектов ремонта / строительства в этом году (2026)?<span class="q-hint">Один вариант + уточнение при желании</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q4" value="Несколько объектов, в том числе крупные"> Несколько объектов, в том числе крупные</label>
-          <label class="option"><input type="radio" name="q4" value="1–2 крупных объекта"> 1–2 крупных объекта</label>
-          <label class="option"><input type="radio" name="q4" value="Точечные / небольшие ремонты"> Точечные / небольшие ремонты</label>
-          <label class="option"><input type="radio" name="q4" value="Объекты уже закрываются, закупок почти нет"> Объекты уже закрываются, закупок почти нет</label>
-          <label class="option"><input type="radio" name="q4" value="Пока нет подтверждённых планов"> Пока нет подтверждённых планов</label>
+      </div>
+      <aside class="quiz-side">
+        <div class="panda-card">
+          <picture class="panda-pic">
+            <source srcset="assets/panda.webp" type="image/webp">
+            <img src="assets/panda.png" alt="" width="520" height="520">
+          </picture>
+          <div class="panda-bubble" id="panda-bubble" aria-live="polite">Выбирайте вариант — я рядом.</div>
         </div>
-        <div class="custom"><label for="q4_custom">Свой вариант / уточнить объекты и ориентировочные объёмы</label><input id="q4_custom" type="text" name="q4_custom" placeholder="Например: 2 объекта в МО, анкеры и саморезы до конца года"></div>
-      </fieldset>
+      </aside>
+    </div>
+  </section>
 
-      <fieldset class="question" data-question="5" data-type="radio">
-        <legend><span class="q-num">05</span> А какие планы на первый квартал следующего года (январь–март 2027)?<span class="q-hint">Один вариант + уточнение при желании</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q5" value="Запланирован старт новых объектов"> Запланирован старт новых объектов</label>
-          <label class="option"><input type="radio" name="q5" value="Продолжаем текущие объекты"> Продолжаем текущие объекты</label>
-          <label class="option"><input type="radio" name="q5" value="Закупки после паузы / сезонно"> Закупки после паузы / сезонно</label>
-          <label class="option"><input type="radio" name="q5" value="Планы ещё не утверждены"> Планы ещё не утверждены</label>
-        </div>
-        <div class="custom"><label for="q5_custom">Свой вариант / какие позиции и объёмы планируются</label><input id="q5_custom" type="text" name="q5_custom" placeholder="Напишите, что важно заранее придержать"></div>
-      </fieldset>
+  <!-- ЭКРАН 3: БОНУС -->
+  <section class="screen" id="screen-bonus" hidden>
+    <div class="bonus-card">
+      <picture>
+        <source srcset="assets/panda-sm.webp" type="image/webp">
+        <img src="assets/panda-sm.png" alt="" width="140" height="140">
+      </picture>
+      <span class="eyebrow">Основная часть готова</span>
+      <h2>Хотите ещё 3 коротких вопроса?</h2>
+      <p>Мы тестируем агента, который помогает с заявками, подбором аналогов и счетами. Расскажите, что думаете, — а в конце покажем ваш профиль. Это займёт меньше минуты.</p>
+      <div class="bonus-actions">
+        <button class="btn btn--lg" id="btn-bonus-yes" type="button">Да, интересно</button>
+        <button class="btn btn--ghost btn--lg" id="btn-bonus-no" type="button">Нет, к результату</button>
+      </div>
+      <div class="bonus-back"><button class="edit-link" id="btn-bonus-back" type="button">← Вернуться к вопросам</button></div>
+    </div>
+  </section>
 
-      <fieldset class="question" data-question="6" data-type="radio">
-        <legend><span class="q-num">06</span> Как вы обычно формируете заявку на крепеж?<span class="q-hint">Один вариант</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q6" value="По готовой спецификации, разово"> По готовой спецификации, разово</label>
-          <label class="option"><input type="radio" name="q6" value="Регулярно, по графику работ на объектах"> Регулярно, по графику работ на объектах</label>
-          <label class="option"><input type="radio" name="q6" value="Срочно, «на объект сегодня/завтра»"> Срочно, «на объект сегодня/завтра»</label>
-          <label class="option"><input type="radio" name="q6" value="Описываем задачу — просим подобрать аналоги"> Описываем задачу — просим подобрать аналоги</label>
-        </div>
-        <div class="custom"><label for="q6_custom">Свой вариант ответа</label><input id="q6_custom" type="text" name="q6_custom" placeholder="Ваш формат работы"></div>
-      </fieldset>
-    </section>
+  <!-- ЭКРАН 4: РЕЗУЛЬТАТ + КОНТАКТЫ -->
+  <section class="screen" id="screen-result" hidden>
+    <div class="result-card">
+      <span class="eyebrow">Ваш профиль закупщика</span>
+      <h2 class="result-title" id="result-title"></h2>
+      <p class="result-sub" id="result-sub"></p>
+      <p class="result-note" id="result-note"></p>
 
-    <!-- ============================================================
-         РАЗДЕЛ 3. ЧТО ВАЖНО В ПРОДУКЦИИ (вопросы 7–9)
-         ============================================================ -->
-    <section class="section" data-section="3" data-section-title="Что важно в продукции">
-      <div class="section__head"><span class="section__num">Раздел 3</span><h2>Что важно в продукции</h2></div>
-      <p class="section__desc">Отметьте галочками то, на что смотрите в первую очередь при выборе поставщика крепежа.</p>
-      <div class="image-slot" data-slot="image-section-3">Место для иллюстрации раздела 3</div>
+      <div class="result-block" id="result-badges-wrap" hidden>
+        <div class="result-label">Ваши бейджи</div>
+        <div class="rbadges" id="result-badges"></div>
+      </div>
+      <div class="result-block" id="result-chips-wrap" hidden>
+        <div class="result-label">Приоритеты</div>
+        <div class="chips" id="result-chips"></div>
+      </div>
+      <div class="result-block" id="result-details-wrap" hidden>
+        <div class="result-label">Из ваших ответов</div>
+        <div class="result-rows" id="result-details"></div>
+      </div>
 
-      <fieldset class="question" data-question="7" data-type="checkbox">
-        <legend><span class="q-num">07</span> Что для вас важно в самой продукции?<span class="q-hint">Галочки, можно несколько</span></legend>
-        <div class="options">
-          <label class="option"><input type="checkbox" name="q7" value="Зарубежный бренд"> Зарубежный бренд</label>
-          <label class="option"><input type="checkbox" name="q7" value="Отечественный бренд"> Отечественный бренд</label>
-          <label class="option"><input type="checkbox" name="q7" value="Качество и надёжность"> Качество и надёжность</label>
-          <label class="option"><input type="checkbox" name="q7" value="Наличие документации (паспорт, сертификат, ТС/ТО)"> Наличие документации (паспорт, сертификат, ТС/ТО)</label>
-          <label class="option"><input type="checkbox" name="q7" value="Наличие на складе"> Наличие на складе</label>
-          <label class="option"><input type="checkbox" name="q7" value="Цена"> Цена</label>
-          <label class="option"><input type="checkbox" name="q7" value="Кратность упаковок под наш объём"> Кратность упаковок под наш объём</label>
-        </div>
-        <div class="custom"><label for="q7_custom">Свой вариант ответа</label><input id="q7_custom" type="text" name="q7_custom" placeholder="Что ещё обязательно для вас"></div>
-      </fieldset>
+      <button class="edit-link" id="btn-edit" type="button">← Изменить ответы</button>
+    </div>
 
-      <fieldset class="question" data-question="8" data-type="radio">
-        <legend><span class="q-num">08</span> Как вы относитесь к замене бренда на аналог при дефиците или разнице в цене?<span class="q-hint">Один вариант</span></legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="q8" value="Только точное соответствие бренду"> Только точное соответствие бренду</label>
-          <label class="option"><input type="radio" name="q8" value="Аналог допустим только после моего согласования"> Аналог допустим только после моего согласования</label>
-          <label class="option"><input type="radio" name="q8" value="Готовы к аналогу, если есть документы и экономия"> Готовы к аналогу, если есть документы и экономия</label>
-          <label class="option"><input type="radio" name="q8" value="Всегда ищем оптимальный аналог"> Всегда ищем оптимальный аналог</label>
-        </div>
-        <div class="custom"><label for="q8_custom">Свой вариант ответа</label><input id="q8_custom" type="text" name="q8_custom" placeholder="Ваши правила замены"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="9" data-type="checkbox">
-        <legend><span class="q-num">09</span> Какие документы обязательно должны сопровождать партию?<span class="q-hint">Галочки, можно несколько</span></legend>
-        <div class="options">
-          <label class="option"><input type="checkbox" name="q9" value="Паспорт качества"> Паспорт качества</label>
-          <label class="option"><input type="checkbox" name="q9" value="Сертификат соответствия"> Сертификат соответствия</label>
-          <label class="option"><input type="checkbox" name="q9" value="Технические условия / ТС и ТО"> Технические условия / ТС и ТО</label>
-          <label class="option"><input type="checkbox" name="q9" value="Протоколы испытаний"> Протоколы испытаний</label>
-          <label class="option"><input type="checkbox" name="q9" value="УПД / счёт-фактура вместе с отгрузкой"> УПД / счёт-фактура вместе с отгрузкой</label>
-          <label class="option"><input type="checkbox" name="q9" value="Документы не требуются"> Документы не требуются</label>
-        </div>
-        <div class="custom"><label for="q9_custom">Свой вариант ответа</label><input id="q9_custom" type="text" name="q9_custom" placeholder="Какой документ нужен отдельно"></div>
-      </fieldset>
-    </section>
-
-    <!-- ============================================================
-         РАЗДЕЛ 4. СКОРОСТЬ, ЦЕНА И СЕРВИС (вопросы 10–13)
-         ============================================================ -->
-    <section class="section" data-section="4" data-section-title="Скорость, цена и сервис">
-      <div class="section__head"><span class="section__num">Раздел 4</span><h2>Скорость, цена и сервис</h2></div>
-      <p class="section__desc">Оцените по шкале от 1 до 10: 1 — почти не важно, 10 — критично при выборе поставщика.</p>
-      <div class="image-slot" data-slot="image-section-4">Место для иллюстрации раздела 4</div>
-
-      <fieldset class="question" data-question="10" data-type="scale">
-        <legend><span class="q-num">10</span> Насколько важно быстрое выставление счёта по вашей заявке?</legend>
-        <div class="scale" role="radiogroup" aria-label="Быстрое выставление счёта, от 1 до 10">
-          <label class="scale__point"><input type="radio" name="q10" value="1"> 1</label>
-          <label class="scale__point"><input type="radio" name="q10" value="2"> 2</label>
-          <label class="scale__point"><input type="radio" name="q10" value="3"> 3</label>
-          <label class="scale__point"><input type="radio" name="q10" value="4"> 4</label>
-          <label class="scale__point"><input type="radio" name="q10" value="5"> 5</label>
-          <label class="scale__point"><input type="radio" name="q10" value="6"> 6</label>
-          <label class="scale__point"><input type="radio" name="q10" value="7"> 7</label>
-          <label class="scale__point"><input type="radio" name="q10" value="8"> 8</label>
-          <label class="scale__point"><input type="radio" name="q10" value="9"> 9</label>
-          <label class="scale__point"><input type="radio" name="q10" value="10"> 10</label>
-          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
-        </div>
-        <div class="custom"><label for="q10_custom">Свой вариант / уточнение (например, «в течение 2 часов»)</label><input id="q10_custom" type="text" name="q10_custom" placeholder="Ваш комментарий"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="11" data-type="scale">
-        <legend><span class="q-num">11</span> Насколько важны быстрые ответы на возникающие вопросы по наличию, аналогам, документам?</legend>
-        <div class="scale" role="radiogroup" aria-label="Быстрые ответы на вопросы, от 1 до 10">
-          <label class="scale__point"><input type="radio" name="q11" value="1"> 1</label>
-          <label class="scale__point"><input type="radio" name="q11" value="2"> 2</label>
-          <label class="scale__point"><input type="radio" name="q11" value="3"> 3</label>
-          <label class="scale__point"><input type="radio" name="q11" value="4"> 4</label>
-          <label class="scale__point"><input type="radio" name="q11" value="5"> 5</label>
-          <label class="scale__point"><input type="radio" name="q11" value="6"> 6</label>
-          <label class="scale__point"><input type="radio" name="q11" value="7"> 7</label>
-          <label class="scale__point"><input type="radio" name="q11" value="8"> 8</label>
-          <label class="scale__point"><input type="radio" name="q11" value="9"> 9</label>
-          <label class="scale__point"><input type="radio" name="q11" value="10"> 10</label>
-          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
-        </div>
-        <div class="custom"><label for="q11_custom">Свой вариант / уточнение</label><input id="q11_custom" type="text" name="q11_custom" placeholder="Ваш комментарий"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="12" data-type="scale">
-        <legend><span class="q-num">12</span> Насколько важна скорость доставки с момента оплаты?</legend>
-        <div class="scale" role="radiogroup" aria-label="Скорость доставки с момента оплаты, от 1 до 10">
-          <label class="scale__point"><input type="radio" name="q12" value="1"> 1</label>
-          <label class="scale__point"><input type="radio" name="q12" value="2"> 2</label>
-          <label class="scale__point"><input type="radio" name="q12" value="3"> 3</label>
-          <label class="scale__point"><input type="radio" name="q12" value="4"> 4</label>
-          <label class="scale__point"><input type="radio" name="q12" value="5"> 5</label>
-          <label class="scale__point"><input type="radio" name="q12" value="6"> 6</label>
-          <label class="scale__point"><input type="radio" name="q12" value="7"> 7</label>
-          <label class="scale__point"><input type="radio" name="q12" value="8"> 8</label>
-          <label class="scale__point"><input type="radio" name="q12" value="9"> 9</label>
-          <label class="scale__point"><input type="radio" name="q12" value="10"> 10</label>
-          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
-        </div>
-        <div class="custom"><label for="q12_custom">Свой вариант / желаемый срок доставки</label><input id="q12_custom" type="text" name="q12_custom" placeholder="Например: в день оплаты по Мск"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="13" data-type="scale">
-        <legend><span class="q-num">13</span> Насколько важна цена продукции при выборе поставщика?</legend>
-        <div class="scale" role="radiogroup" aria-label="Цена продукции, от 1 до 10">
-          <label class="scale__point"><input type="radio" name="q13" value="1"> 1</label>
-          <label class="scale__point"><input type="radio" name="q13" value="2"> 2</label>
-          <label class="scale__point"><input type="radio" name="q13" value="3"> 3</label>
-          <label class="scale__point"><input type="radio" name="q13" value="4"> 4</label>
-          <label class="scale__point"><input type="radio" name="q13" value="5"> 5</label>
-          <label class="scale__point"><input type="radio" name="q13" value="6"> 6</label>
-          <label class="scale__point"><input type="radio" name="q13" value="7"> 7</label>
-          <label class="scale__point"><input type="radio" name="q13" value="8"> 8</label>
-          <label class="scale__point"><input type="radio" name="q13" value="9"> 9</label>
-          <label class="scale__point"><input type="radio" name="q13" value="10"> 10</label>
-          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
-        </div>
-        <div class="custom"><label for="q13_custom">Свой вариант / уточнение</label><input id="q13_custom" type="text" name="q13_custom" placeholder="Ваш комментарий"></div>
-      </fieldset>
-    </section>
-
-    <!-- ============================================================
-         РАЗДЕЛ 5. ОТНОШЕНИЯ С ПОСТАВЩИКАМИ (вопросы 14–15)
-         ============================================================ -->
-    <section class="section" data-section="5" data-section-title="Отношения с поставщиками">
-      <div class="section__head"><span class="section__num">Раздел 5</span><h2>Отношения с поставщиками</h2></div>
-      <p class="section__desc">Нам важно понимать, что ценится в уже сложившейся работе — и где мы можем стать полезнее.</p>
-      <div class="image-slot" data-slot="image-section-5">Место для иллюстрации раздела 5</div>
-
-      <fieldset class="question" data-question="14" data-type="scale">
-        <legend><span class="q-num">14</span> Как важно для вас сохранять и поддерживать свою состоявшуюся базу поставщиков?</legend>
-        <div class="scale" role="radiogroup" aria-label="Важность сохранения базы поставщиков, от 1 до 10">
-          <label class="scale__point"><input type="radio" name="q14" value="1"> 1</label>
-          <label class="scale__point"><input type="radio" name="q14" value="2"> 2</label>
-          <label class="scale__point"><input type="radio" name="q14" value="3"> 3</label>
-          <label class="scale__point"><input type="radio" name="q14" value="4"> 4</label>
-          <label class="scale__point"><input type="radio" name="q14" value="5"> 5</label>
-          <label class="scale__point"><input type="radio" name="q14" value="6"> 6</label>
-          <label class="scale__point"><input type="radio" name="q14" value="7"> 7</label>
-          <label class="scale__point"><input type="radio" name="q14" value="8"> 8</label>
-          <label class="scale__point"><input type="radio" name="q14" value="9"> 9</label>
-          <label class="scale__point"><input type="radio" name="q14" value="10"> 10</label>
-          <div class="scale__legend"><span>1 — легко меняем</span><span>10 — держим проверенных поставщиков</span></div>
-        </div>
-        <div class="custom"><label for="q14_custom">Свой вариант / уточнение</label><input id="q14_custom" type="text" name="q14_custom" placeholder="Ваш комментарий"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="15" data-type="checkbox">
-        <legend><span class="q-num">15</span> Что удерживает вас в работе с проверенным поставщиком — и что заставило бы попробовать нового?<span class="q-hint">Галочки, можно несколько</span></legend>
-        <div class="options">
-          <label class="option"><input type="checkbox" name="q15" value="Стабильное наличие и предсказуемые сроки"> Стабильное наличие и предсказуемые сроки</label>
-          <label class="option"><input type="checkbox" name="q15" value="Один контакт, который знает наши объекты"> Один контакт, который знает наши объекты</label>
-          <label class="option"><input type="checkbox" name="q15" value="Готовность подобрать аналог / закрыть дефицит"> Готовность подобрать аналог / закрыть дефицит</label>
-          <label class="option"><input type="checkbox" name="q15" value="Прозрачные документы и честная цена"> Прозрачные документы и честная цена</label>
-          <label class="option"><input type="checkbox" name="q15" value="Быстрая реакция на срочные заявки"> Быстрая реакция на срочные заявки</label>
-          <label class="option"><input type="checkbox" name="q15" value="Готовность попробовать нового при выгодном предложении"> Готовность попробовать нового при выгодном предложении</label>
-        </div>
-        <div class="custom"><label for="q15_custom">Свой вариант ответа</label><input id="q15_custom" type="text" name="q15_custom" placeholder="Что для вас решающее"></div>
-      </fieldset>
-    </section>
-
-    <!-- ============================================================
-         БОНУС БЛОК. АВТОМАТИЗАЦИЯ И АГЕНТ (3 вопроса, НЕ в счёт 15)
-         ============================================================ -->
-    <section class="section section--bonus" data-section="bonus" data-section-title="Бонус: автоматизация с агентом">
-      <div class="section__head"><span class="section__num">Бонус · не входит в 15</span><h2>Попробуем агента вместе?</h2></div>
-      <p class="section__desc">Мы тестируем агента, который помогает с заявками, подбором аналогов и счетами. Три коротких вопроса — нам важно ваше мнение.</p>
-      <!-- TODO: отдельная поза и реплика панды для бонусного блока -->
-      <div class="panda-slot" data-slot="panda" data-mood="bonus">Место для панды: «А давайте посмотрим, как агент может сэкономить вам время?»</div>
-
-      <fieldset class="question" data-question="b1" data-type="radio" data-bonus="true">
-        <legend><span class="q-num">Б1</span> Пробовали ли вы автоматизировать закупки или переписку с поставщиками (агент, бот, CRM, MAX)?</legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="b1" value="Да, уже используем"> Да, уже используем</label>
-          <label class="option"><input type="radio" name="b1" value="Пробовали, не прижилось"> Пробовали, не прижилось</label>
-          <label class="option"><input type="radio" name="b1" value="Нет, но было бы интересно"> Нет, но было бы интересно</label>
-          <label class="option"><input type="radio" name="b1" value="Нет, не актуально"> Нет, не актуально</label>
-        </div>
-        <div class="custom"><label for="b1_custom">Свой вариант ответа</label><input id="b1_custom" type="text" name="b1_custom" placeholder="Что пробовали / как используете"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="b2" data-type="checkbox" data-bonus="true">
-        <legend><span class="q-num">Б2</span> Какие рутины вы бы доверили агенту в первую очередь?<span class="q-hint">Галочки, можно несколько</span></legend>
-        <div class="options">
-          <label class="option"><input type="checkbox" name="b2" value="Приём заявки на почту и в MAX"> Приём заявки на почту и в MAX</label>
-          <label class="option"><input type="checkbox" name="b2" value="Подбор аналогов по спецификации"> Подбор аналогов по спецификации</label>
-          <label class="option"><input type="checkbox" name="b2" value="Уточнение наличия и сроков у поставщиков"> Уточнение наличия и сроков у поставщиков</label>
-          <label class="option"><input type="checkbox" name="b2" value="Выставление счёта по согласованным ценам"> Выставление счёта по согласованным ценам</label>
-          <label class="option"><input type="checkbox" name="b2" value="Напоминания об оплате и статусы доставки"> Напоминания об оплате и статусы доставки</label>
-          <label class="option"><input type="checkbox" name="b2" value="Сбор документов (паспорта, сертификаты)"> Сбор документов (паспорта, сертификаты)</label>
-        </div>
-        <div class="custom"><label for="b2_custom">Свой вариант ответа</label><input id="b2_custom" type="text" name="b2_custom" placeholder="Какую задачу автоматизировать первой"></div>
-      </fieldset>
-
-      <fieldset class="question" data-question="b3" data-type="radio" data-bonus="true">
-        <legend><span class="q-num">Б3</span> Если бы он был бесплатным, хотели бы попробовать в ближайшие дни? (если да - вышлем инструкцию по пилоту, свяжемся по деталям)</legend>
-        <div class="options">
-          <label class="option"><input type="radio" name="b3" value="Да, готов(а) попробовать в ближайшие дни"> Да, готов(а) попробовать в ближайшие дни</label>
-          <label class="option"><input type="radio" name="b3" value="Да, но позже, когда будет время"> Да, но позже, когда будет время</label>
-          <label class="option"><input type="radio" name="b3" value="Нет, спасибо"> Нет, спасибо</label>
-        </div>
-        <div class="custom"><label for="b3_custom">Свой вариант ответа</label><input id="b3_custom" type="text" name="b3_custom" placeholder="Напишите как удобно"></div>
-      </fieldset>
-    </section>
-
-    <!-- ============================================================
-         ФИНАЛЬНЫЙ ФРЕЙМ: КОНТАКТНАЯ ИНФОРМАЦИЯ (НЕ считается вопросом)
-         ============================================================ -->
-    <section class="section section--contacts" data-section="contacts" data-counts-as-question="false">
-      <div class="section__head"><span class="section__num">Финальный шаг · не вопрос</span><h2>Куда нам написать?</h2></div>
-      <p class="section__desc">Оставьте контакты, чтобы мы могли прислать инструкцию по пилоту (если выбрали «да») и учитывать ваши ответы в дальнейшей работе.</p>
-      <div class="panda-slot" data-slot="panda" data-mood="goodbye">Место для панды: «Спасибо! Запомним вас как надёжного партнёра»</div>
-
+    <form class="contact-card" id="quiz-contact-form" action="send.php" method="post" novalidate>
+      <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <h3>Куда прислать разбор и подборку?</h3>
+      <p class="contact-card__lead">Оставьте контакт — отправим ваш профиль, подборку и предложение под ваши задачи. Ответим в рабочее время: пн–пт 9:00–18:00.</p>
       <div class="fields">
         <div class="field">
-          <label for="contact_email">Актуальный e-mail, который вы просматриваете</label>
+          <label for="contact_email">Актуальный e-mail</label>
           <input id="contact_email" type="email" name="contact_email" placeholder="name@company.ru" autocomplete="email">
         </div>
         <div class="field">
-          <label for="contact_name">Имя специалиста, с кем мы взаимодействуем</label>
+          <label for="contact_name">Имя специалиста</label>
           <input id="contact_name" type="text" name="contact_name" placeholder="Как к вам обращаться" autocomplete="name">
         </div>
-        <div class="field">
-          <label>Удобный для вас способ обмена</label>
-          <div class="options options--inline">
-            <label class="option"><input type="radio" name="contact_channel" value="Почта"> Почта</label>
-            <label class="option"><input type="radio" name="contact_channel" value="MAX"> MAX</label>
-            <label class="option"><input type="radio" name="contact_channel" value="WhatsApp"> WhatsApp</label>
-            <label class="option"><input type="radio" name="contact_channel" value="Telegram"> Telegram</label>
-            <label class="option"><input type="radio" name="contact_channel" value="Телефонный звонок"> Телефонный звонок</label>
+        <div class="field field--wide">
+          <label>Удобный способ связи</label>
+          <div class="chans" role="radiogroup" aria-label="Удобный способ связи">
+            <label class="opt opt--pill"><input type="radio" name="contact_channel" value="Почта"><span>Почта</span></label>
+            <label class="opt opt--pill"><input type="radio" name="contact_channel" value="MAX"><span>MAX</span></label>
+            <label class="opt opt--pill"><input type="radio" name="contact_channel" value="WhatsApp"><span>WhatsApp</span></label>
+            <label class="opt opt--pill"><input type="radio" name="contact_channel" value="Telegram"><span>Telegram</span></label>
+            <label class="opt opt--pill"><input type="radio" name="contact_channel" value="Телефонный звонок"><span>Телефонный звонок</span></label>
           </div>
-          <div class="custom"><label for="contact_channel_custom">Свой вариант</label><input id="contact_channel_custom" type="text" name="contact_channel_custom" placeholder="Или укажите другой удобный способ"></div>
+          <div class="custom" style="margin-top:10px">
+            <label for="contact_channel_custom">Свой вариант</label>
+            <input id="contact_channel_custom" type="text" name="contact_channel_custom" placeholder="Или укажите другой удобный способ">
+          </div>
         </div>
       </div>
-
       <div class="submit-row">
-        <button class="btn" type="submit">Отправить ответы</button>
-        <span class="submit-note">Нажимая «Отправить ответы», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</span>
-        <div id="quiz-status" class="submit-status" role="status" aria-live="polite"></div>
+        <button class="btn btn--lg" type="submit" id="btn-submit">Отправить ответы</button>
+        <span class="submit-note">К письму приложим все ваши ответы</span>
+        <div class="submit-status" id="quiz-status" role="status" aria-live="polite"></div>
       </div>
-    </section>
+      <p class="privacy">Нажимая «Отправить ответы», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
+    </form>
 
-  </form>
+    <div class="success-card" id="success-card" hidden>
+      <div class="success-icon">✓</div>
+      <h3>Спасибо! Ответы отправлены</h3>
+      <p>Мы свяжемся с вами в рабочее время: пн–пт 9:00–18:00.</p>
+      <button class="btn btn--ghost" id="btn-restart" type="button">Пройти заново</button>
+    </div>
+  </section>
 
-  <footer>ООО «ДАМИР ГРУПП» · крепёж, метизы и инструмент для ваших объектов</footer>
-</div>
+</main>
+<footer>ООО «ДАМИР ГРУПП» · крепёж, метизы и инструмент для ваших объектов</footer>
+
 <script>
 (function () {
-  var form = document.getElementById('client-quiz');
-  if (!form) return;
-  var btn = form.querySelector('button[type="submit"]');
-  var statusEl = document.getElementById('quiz-status');
-  var emailInput = document.getElementById('contact_email');
+  var QUIZ = [{"num":"Раздел 1","title":"О вас и ваших задачах","desc":"Чтобы предлагать то, что действительно закрывает ваши позиции, а не лишний каталог.","questions":[{"key":"1","type":"radio","bonus":false,"num":"01","text":"Как бы вы коротко охарактеризовали свою компанию и роль в закупках?","hint":"Один вариант","options":[{"v":"Генподрядная организация","t":"Генподрядная организация"},{"v":"Субподряд / монтажная организация","t":"Субподряд / монтажная организация"},{"v":"Отдел снабжения / закупок","t":"Отдел снабжения / закупок"},{"v":"Торговля / перепродажа крепежа","t":"Торговля / перепродажа крепежа"},{"v":"Проектная / инжиниринговая организация","t":"Проектная / инжиниринговая организация"},{"v":"Частный заказчик / ремонт объектов","t":"Частный заказчик / ремонт объектов"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Напишите, как удобнее вам","scaleLegend":[]},{"key":"2","type":"checkbox","bonus":false,"num":"02","text":"Какие направления работ для вас приоритетны сейчас?","hint":"Можно отметить несколько","options":[{"v":"Жилое строительство","t":"Жилое строительство"},{"v":"Коммерческое и промышленное строительство","t":"Коммерческое и промышленное строительство"},{"v":"Ремонт и реконструкция","t":"Ремонт и реконструкция"},{"v":"Инженерные сети и монтаж","t":"Инженерные сети и монтаж"},{"v":"Фасадные работы и утепление","t":"Фасадные работы и утепление"},{"v":"Металлоконструкции","t":"Металлоконструкции"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Другое направление","scaleLegend":[]},{"key":"3","type":"radio","bonus":false,"num":"03","text":"Кто обычно принимает решение по закупке крепежа?","hint":"Один вариант","options":[{"v":"Я сам(а)","t":"Я сам(а)"},{"v":"Отдел снабжения","t":"Отдел снабжения"},{"v":"Руководитель проекта / прораб","t":"Руководитель проекта / прораб"},{"v":"Согласуем с финансами / бухгалтерией","t":"Согласуем с финансами / бухгалтерией"},{"v":"Решение принимает подрядчик","t":"Решение принимает подрядчик"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Как устроено у вас","scaleLegend":[]}]},{"num":"Раздел 2","title":"Планы по объектам и закупкам","desc":"Планы по завершению объектов ремонта/строительства в этом году и в первом квартале следующего — чтобы заранее держать нужный товар и сроки.","questions":[{"key":"4","type":"radio","bonus":false,"num":"04","text":"Какие планы по завершению объектов ремонта / строительства в этом году (2026)?","hint":"Один вариант + уточнение при желании","options":[{"v":"Несколько объектов, в том числе крупные","t":"Несколько объектов, в том числе крупные"},{"v":"1–2 крупных объекта","t":"1–2 крупных объекта"},{"v":"Точечные / небольшие ремонты","t":"Точечные / небольшие ремонты"},{"v":"Объекты уже закрываются, закупок почти нет","t":"Объекты уже закрываются, закупок почти нет"},{"v":"Пока нет подтверждённых планов","t":"Пока нет подтверждённых планов"}],"customLabel":"Свой вариант / уточнить объекты и ориентировочные объёмы","customPlaceholder":"Например: 2 объекта в МО, анкеры и саморезы до конца года","scaleLegend":[]},{"key":"5","type":"radio","bonus":false,"num":"05","text":"А какие планы на первый квартал следующего года (январь–март 2027)?","hint":"Один вариант + уточнение при желании","options":[{"v":"Запланирован старт новых объектов","t":"Запланирован старт новых объектов"},{"v":"Продолжаем текущие объекты","t":"Продолжаем текущие объекты"},{"v":"Закупки после паузы / сезонно","t":"Закупки после паузы / сезонно"},{"v":"Планы ещё не утверждены","t":"Планы ещё не утверждены"}],"customLabel":"Свой вариант / какие позиции и объёмы планируются","customPlaceholder":"Напишите, что важно заранее придержать","scaleLegend":[]},{"key":"6","type":"radio","bonus":false,"num":"06","text":"Как вы обычно формируете заявку на крепеж?","hint":"Один вариант","options":[{"v":"По готовой спецификации, разово","t":"По готовой спецификации, разово"},{"v":"Регулярно, по графику работ на объектах","t":"Регулярно, по графику работ на объектах"},{"v":"Срочно, «на объект сегодня/завтра»","t":"Срочно, «на объект сегодня/завтра»"},{"v":"Описываем задачу — просим подобрать аналоги","t":"Описываем задачу — просим подобрать аналоги"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Ваш формат работы","scaleLegend":[]}]},{"num":"Раздел 3","title":"Что важно в продукции","desc":"Отметьте галочками то, на что смотрите в первую очередь при выборе поставщика крепежа.","questions":[{"key":"7","type":"checkbox","bonus":false,"num":"07","text":"Что для вас важно в самой продукции?","hint":"Галочки, можно несколько","options":[{"v":"Зарубежный бренд","t":"Зарубежный бренд"},{"v":"Отечественный бренд","t":"Отечественный бренд"},{"v":"Качество и надёжность","t":"Качество и надёжность"},{"v":"Наличие документации (паспорт, сертификат, ТС/ТО)","t":"Наличие документации (паспорт, сертификат, ТС/ТО)"},{"v":"Наличие на складе","t":"Наличие на складе"},{"v":"Цена","t":"Цена"},{"v":"Кратность упаковок под наш объём","t":"Кратность упаковок под наш объём"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Что ещё обязательно для вас","scaleLegend":[]},{"key":"8","type":"radio","bonus":false,"num":"08","text":"Как вы относитесь к замене бренда на аналог при дефиците или разнице в цене?","hint":"Один вариант","options":[{"v":"Только точное соответствие бренду","t":"Только точное соответствие бренду"},{"v":"Аналог допустим только после моего согласования","t":"Аналог допустим только после моего согласования"},{"v":"Готовы к аналогу, если есть документы и экономия","t":"Готовы к аналогу, если есть документы и экономия"},{"v":"Всегда ищем оптимальный аналог","t":"Всегда ищем оптимальный аналог"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Ваши правила замены","scaleLegend":[]},{"key":"9","type":"checkbox","bonus":false,"num":"09","text":"Какие документы обязательно должны сопровождать партию?","hint":"Галочки, можно несколько","options":[{"v":"Паспорт качества","t":"Паспорт качества"},{"v":"Сертификат соответствия","t":"Сертификат соответствия"},{"v":"Технические условия / ТС и ТО","t":"Технические условия / ТС и ТО"},{"v":"Протоколы испытаний","t":"Протоколы испытаний"},{"v":"УПД / счёт-фактура вместе с отгрузкой","t":"УПД / счёт-фактура вместе с отгрузкой"},{"v":"Документы не требуются","t":"Документы не требуются"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Какой документ нужен отдельно","scaleLegend":[]}]},{"num":"Раздел 4","title":"Скорость, цена и сервис","desc":"Оцените по шкале от 1 до 10: 1 — почти не важно, 10 — критично при выборе поставщика.","questions":[{"key":"10","type":"scale","bonus":false,"num":"10","text":"Насколько важно быстрое выставление счёта по вашей заявке?","hint":"","options":[],"customLabel":"Свой вариант / уточнение (например, «в течение 2 часов»)","customPlaceholder":"Ваш комментарий","scaleLegend":["1 — не важно","10 — критично"]},{"key":"11","type":"scale","bonus":false,"num":"11","text":"Насколько важны быстрые ответы на возникающие вопросы по наличию, аналогам, документам?","hint":"","options":[],"customLabel":"Свой вариант / уточнение","customPlaceholder":"Ваш комментарий","scaleLegend":["1 — не важно","10 — критично"]},{"key":"12","type":"scale","bonus":false,"num":"12","text":"Насколько важна скорость доставки с момента оплаты?","hint":"","options":[],"customLabel":"Свой вариант / желаемый срок доставки","customPlaceholder":"Например: в день оплаты по Мск","scaleLegend":["1 — не важно","10 — критично"]},{"key":"13","type":"scale","bonus":false,"num":"13","text":"Насколько важна цена продукции при выборе поставщика?","hint":"","options":[],"customLabel":"Свой вариант / уточнение","customPlaceholder":"Ваш комментарий","scaleLegend":["1 — не важно","10 — критично"]}]},{"num":"Раздел 5","title":"Отношения с поставщиками","desc":"Нам важно понимать, что ценится в уже сложившейся работе — и где мы можем стать полезнее.","questions":[{"key":"14","type":"scale","bonus":false,"num":"14","text":"Как важно для вас сохранять и поддерживать свою состоявшуюся базу поставщиков?","hint":"","options":[],"customLabel":"Свой вариант / уточнение","customPlaceholder":"Ваш комментарий","scaleLegend":["1 — легко меняем","10 — держим проверенных поставщиков"]},{"key":"15","type":"checkbox","bonus":false,"num":"15","text":"Что удерживает вас в работе с проверенным поставщиком — и что заставило бы попробовать нового?","hint":"Галочки, можно несколько","options":[{"v":"Стабильное наличие и предсказуемые сроки","t":"Стабильное наличие и предсказуемые сроки"},{"v":"Один контакт, который знает наши объекты","t":"Один контакт, который знает наши объекты"},{"v":"Готовность подобрать аналог / закрыть дефицит","t":"Готовность подобрать аналог / закрыть дефицит"},{"v":"Прозрачные документы и честная цена","t":"Прозрачные документы и честная цена"},{"v":"Быстрая реакция на срочные заявки","t":"Быстрая реакция на срочные заявки"},{"v":"Готовность попробовать нового при выгодном предложении","t":"Готовность попробовать нового при выгодном предложении"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Что для вас решающее","scaleLegend":[]}]},{"num":"Бонус · не входит в 15","title":"Попробуем агента вместе?","desc":"Мы тестируем агента, который помогает с заявками, подбором аналогов и счетами. Три коротких вопроса — нам важно ваше мнение.","questions":[{"key":"b1","type":"radio","bonus":true,"num":"Б1","text":"Пробовали ли вы автоматизировать закупки или переписку с поставщиками (агент, бот, CRM, MAX)?","hint":"","options":[{"v":"Да, уже используем","t":"Да, уже используем"},{"v":"Пробовали, не прижилось","t":"Пробовали, не прижилось"},{"v":"Нет, но было бы интересно","t":"Нет, но было бы интересно"},{"v":"Нет, не актуально","t":"Нет, не актуально"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Что пробовали / как используете","scaleLegend":[]},{"key":"b2","type":"checkbox","bonus":true,"num":"Б2","text":"Какие рутины вы бы доверили агенту в первую очередь?","hint":"Галочки, можно несколько","options":[{"v":"Приём заявки на почту и в MAX","t":"Приём заявки на почту и в MAX"},{"v":"Подбор аналогов по спецификации","t":"Подбор аналогов по спецификации"},{"v":"Уточнение наличия и сроков у поставщиков","t":"Уточнение наличия и сроков у поставщиков"},{"v":"Выставление счёта по согласованным ценам","t":"Выставление счёта по согласованным ценам"},{"v":"Напоминания об оплате и статусы доставки","t":"Напоминания об оплате и статусы доставки"},{"v":"Сбор документов (паспорта, сертификаты)","t":"Сбор документов (паспорта, сертификаты)"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Какую задачу автоматизировать первой","scaleLegend":[]},{"key":"b3","type":"radio","bonus":true,"num":"Б3","text":"Если бы он был бесплатным, хотели бы попробовать в ближайшие дни? (если да - вышлем инструкцию по пилоту, свяжемся по деталям)","hint":"","options":[{"v":"Да, готов(а) попробовать в ближайшие дни","t":"Да, готов(а) попробовать в ближайшие дни"},{"v":"Да, но позже, когда будет время","t":"Да, но позже, когда будет время"},{"v":"Нет, спасибо","t":"Нет, спасибо"}],"customLabel":"Свой вариант ответа","customPlaceholder":"Напишите как удобно","scaleLegend":[]}]}];
+  var STORAGE_KEY = 'damir-quiz-v1';
+  var ROLE_MAP = {
+    'Генподрядная организация': 'Генподрядчик',
+    'Субподряд / монтажная организация': 'Монтажная организация',
+    'Отдел снабжения / закупок': 'Закупщик / снабженец',
+    'Торговля / перепродажа крепежа': 'Торговый партнёр',
+    'Проектная / инжиниринговая организация': 'Проектная организация',
+    'Частный заказчик / ремонт объектов': 'Частный заказчик'
+  };
 
-  function legendParts(fs) {
-    var legend = fs.querySelector('legend');
-    var num = '';
-    var q = '';
-    if (legend) {
-      var numEl = legend.querySelector('.q-num');
-      if (numEl) num = numEl.textContent.trim();
-      var clone = legend.cloneNode(true);
-      clone.querySelectorAll('.q-num, .q-hint').forEach(function (n) {
-        if (n.parentNode) n.parentNode.removeChild(n);
-      });
-      q = clone.textContent.replace(/\s+/g, ' ').trim();
-    }
-    return { num: num, q: q };
-  }
-
-  function collectAnswers() {
-    var out = [];
-    form.querySelectorAll('fieldset.question').forEach(function (fs) {
-      var type = fs.getAttribute('data-type') || '';
-      var parts = legendParts(fs);
-      var vals = [];
-      fs.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(function (inp) {
-        var v = inp.value;
-        if (type === 'scale') v = v + ' из 10';
-        vals.push(v);
-      });
-      var customInput = fs.querySelector('.custom input[type="text"], .custom input[type="email"]');
-      var custom = customInput ? customInput.value.trim() : '';
-      var secEl = fs.closest('section.section');
-      var sec = '';
-      if (secEl) {
-        var h2 = secEl.querySelector('.section__head h2');
-        var numEl = secEl.querySelector('.section__head .section__num');
-        var secNum = numEl ? numEl.textContent.trim() : '';
-        var secTitle = h2 ? h2.textContent.trim() : '';
-        sec = (secNum && secTitle) ? (secNum + '. ' + secTitle) : (secTitle || secNum);
-      }
-      out.push({ sec: sec, n: parts.num, q: parts.q, a: vals.join('; '), custom: custom });
+  var mainQs = [], bonusQs = [];
+  QUIZ.forEach(function (sec) {
+    sec.questions.forEach(function (q) {
+      q.section = sec;
+      (q.bonus ? bonusQs : mainQs).push(q);
     });
-    return out;
+  });
+  var ALL_QS = mainQs.concat(bonusQs);
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  var el = {
+    topProgress: $('top-progress'), progressLabel: $('progress-label'), progressBar: $('progress-bar'),
+    introNote: $('intro-note'), btnStart: $('btn-start'), btnContinue: $('btn-continue'),
+    quizSection: $('quiz-section'), quizSectionDesc: $('quiz-section-desc'), quizCount: $('quiz-count'),
+    quizQuestion: $('quiz-question'), quizHint: $('quiz-hint'), quizAnswer: $('quiz-answer'),
+    customWrap: $('quiz-custom-wrap'), customLabel: $('quiz-custom-label'), customInput: $('quiz-custom'),
+    btnBack: $('btn-back'), btnNext: $('btn-next'),
+    pandaBubble: $('panda-bubble'), pandaPic: document.querySelector('.panda-pic'),
+    bonusYes: $('btn-bonus-yes'), bonusNo: $('btn-bonus-no'), bonusBack: $('btn-bonus-back'),
+    resultTitle: $('result-title'), resultSub: $('result-sub'), resultNote: $('result-note'),
+    badgesWrap: $('result-badges-wrap'), resultBadges: $('result-badges'),
+    chipsWrap: $('result-chips-wrap'), resultChips: $('result-chips'),
+    detailsWrap: $('result-details-wrap'), resultDetails: $('result-details'),
+    btnEdit: $('btn-edit'), contactForm: $('quiz-contact-form'), btnSubmit: $('btn-submit'), status: $('quiz-status'),
+    successCard: $('success-card'), btnRestart: $('btn-restart'),
+    email: $('contact_email'), name: $('contact_name'), channelCustom: $('contact_channel_custom')
+  };
+
+  function freshState() { return { answers: {}, step: 'q:0', bonus: null, submitted: false }; }
+  var state = freshState();
+  var current = null;
+  var autoTimer = null;
+
+  // ---------- storage ----------
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || !d.answers) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function save() {
+    if (state.submitted) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, step: state.step, bonus: state.bonus }));
+    } catch (e) {}
+  }
+  function clearSaved() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+  function hasAns(key) {
+    var a = state.answers[key];
+    return !!(a && ((a.a && a.a.length > 0) || (a.custom && a.custom.trim())));
+  }
+  function hasProgress() {
+    if (state.submitted) return false;
+    if (state.step && state.step !== 'intro' && state.step !== 'q:0') return true;
+    return Object.keys(state.answers).some(hasAns);
+  }
+  function getA(key) {
+    var a = state.answers[key];
+    return a ? { a: a.a || [], custom: a.custom || '' } : { a: [], custom: '' };
+  }
+  function ans(key) {
+    if (!state.answers[key]) state.answers[key] = { a: [], custom: '' };
+    if (!state.answers[key].a) state.answers[key].a = [];
+    return state.answers[key];
   }
 
-  function setStatus(text, cls) {
-    if (!statusEl) return;
-    statusEl.textContent = text;
-    statusEl.className = 'submit-status' + (cls ? ' ' + cls : '');
+  // ---------- panda ----------
+  function pandaSay(text) {
+    if (!el.pandaBubble) return;
+    el.pandaBubble.textContent = text;
+    el.pandaBubble.classList.remove('is-pop');
+    void el.pandaBubble.offsetWidth;
+    el.pandaBubble.classList.add('is-pop');
+    if (el.pandaPic) {
+      el.pandaPic.classList.remove('is-hop');
+      void el.pandaPic.offsetWidth;
+      el.pandaPic.classList.add('is-hop');
+    }
+  }
+  var PRAISE = ['Отлично, записал(а).', 'Принято!', 'Понял(а), идём дальше.', 'Спасибо, учтём.'];
+  function pandaReact(q) {
+    var a = getA(q.key);
+    var vals = a.a || [];
+    var custom = (a.custom || '').trim();
+    var text = '';
+    if (!vals.length && !custom) text = 'Ничего страшного, идём дальше.';
+    else if (q.type === 'scale') {
+      var n = parseInt(vals[0], 10) || 0;
+      if (n >= 8) text = 'Высокий приоритет — записал(а) и учтём.';
+      else if (n <= 4) text = 'Понял(а), для вас это не главное.';
+      else text = 'Золотая середина — записал(а).';
+    } else if (q.key === '1') {
+      text = vals.length ? 'Приятно познакомиться! Дальше — про ваши задачи.' : 'Свой вариант тоже подойдёт.';
+    } else if (q.key === '8') {
+      text = vals[0] && vals[0].indexOf('Только точное') !== -1 ? 'Понял(а): только оригинал, без замен.' : 'Хорошо, про аналоги понял(а).';
+    } else if (q.key === 'b3') {
+      text = vals[0] && vals[0].indexOf('Да') === 0 ? 'Здорово! Значит, пришлём инструкцию по пилоту.' : 'Спасибо, зафиксировал(а).';
+    } else if (q.type === 'checkbox') {
+      text = vals.length > 1 ? 'Отметил(а) несколько пунктов — так и запишем.' : 'Записал(а).';
+    } else if (custom && !vals.length) {
+      text = 'Свой вариант — отлично, тоже учтём.';
+    } else {
+      text = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+    }
+    pandaSay(text);
+  }
+  function pandaIntro(q, kind, idx) {
+    if (kind === 'bonus') { pandaSay('Бонусный вопрос — тут можно быть откровеннее.'); return; }
+    if (idx === 0) { pandaSay('Начнём с простого: выберите, что ближе.'); return; }
+    if (idx === 3 || idx === 6 || idx === 9 || idx === 13) { pandaSay('Новый раздел — почти на середине!'); return; }
+    pandaSay('Следующий вопрос — выбирайте вариант.');
   }
 
-  function val(id) {
-    var el = document.getElementById(id);
-    return el && el.value ? el.value.trim() : '';
+  // ---------- screens & progress ----------
+  var SCREEN_IDS = ['screen-intro', 'screen-quiz', 'screen-bonus', 'screen-result'];
+  function showScreen(id) {
+    SCREEN_IDS.forEach(function (sid) {
+      var s = $(sid);
+      var on = sid === id;
+      s.hidden = !on;
+      s.classList.toggle('is-active', on);
+    });
+    window.scrollTo(0, 0);
+  }
+  function showProgress(label, pct) {
+    el.topProgress.hidden = false;
+    el.progressLabel.textContent = label;
+    el.progressBar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+  function hideProgress() { el.topProgress.hidden = true; }
+  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+  function scheduleNext(ms) {
+    clearAuto();
+    autoTimer = setTimeout(function () { autoTimer = null; goNext(); }, ms);
+  }
+  function shouldAutoAdvance(q) {
+    return q.type === 'radio' && !/уточн/i.test((q.customLabel || '') + ' ' + (q.hint || ''));
   }
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = emailInput ? emailInput.value.trim() : '';
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      if (emailInput) {
-        emailInput.classList.add('is-error');
-        try { emailInput.focus(); } catch (err) {}
+  function stepHint() {
+    var s = state.step || 'q:0';
+    if (s.indexOf('q:') === 0) return 'Вы остановились на вопросе ' + (parseInt(s.slice(2), 10) + 1) + ' из ' + mainQs.length + '.';
+    if (s === 'bonus-invite') return 'Вы остановились на предложении бонусных вопросов.';
+    if (s.indexOf('b:') === 0) return 'Вы остановились на бонусе ' + (parseInt(s.slice(2), 10) + 1) + ' из ' + bonusQs.length + '.';
+    if (s === 'result') return 'Вы остановились на экране результата.';
+    return '';
+  }
+  function showIntro() {
+    current = null;
+    clearAuto();
+    showScreen('screen-intro');
+    hideProgress();
+    var prog = hasProgress();
+    el.btnContinue.hidden = !prog;
+    el.btnStart.textContent = prog ? 'Начать заново' : 'Начать';
+    el.introNote.textContent = prog
+      ? 'Вы уже начали: ' + stepHint() + ' Можно продолжить или начать заново.'
+      : 'Вопросы можно пропускать. Ответы уйдут только после вашего подтверждения в конце.';
+  }
+
+  function showStep(step) {
+    clearAuto();
+    state.step = step;
+    save();
+    if (step === 'bonus-invite') {
+      current = null;
+      showScreen('screen-bonus');
+      showProgress('Основная часть пройдена', 100);
+      return;
+    }
+    if (step === 'result') {
+      current = null;
+      renderResult();
+      showScreen('screen-result');
+      showProgress('Готово', 100);
+      return;
+    }
+    if (step.indexOf('q:') === 0) {
+      var i = parseInt(step.slice(2), 10) || 0;
+      if (i < 0) i = 0;
+      if (i > mainQs.length - 1) { showStep('bonus-invite'); return; }
+      current = { q: mainQs[i], kind: 'main', idx: i };
+      showScreen('screen-quiz');
+      renderQuestion(current);
+      return;
+    }
+    if (step.indexOf('b:') === 0) {
+      var j = parseInt(step.slice(2), 10) || 0;
+      if (j < 0) j = 0;
+      if (j > bonusQs.length - 1) { showStep('result'); return; }
+      current = { q: bonusQs[j], kind: 'bonus', idx: j };
+      showScreen('screen-quiz');
+      renderQuestion(current);
+      return;
+    }
+    showIntro();
+  }
+
+  // ---------- question rendering ----------
+  function updateNextLabel() {
+    if (!current) return;
+    var q = current.q;
+    var label = 'Пропустить →';
+    if (q.type === 'scale' || hasAns(q.key)) label = 'Далее →';
+    el.btnNext.textContent = label;
+  }
+
+  function renderQuestion(cur) {
+    clearAuto();
+    var q = cur.q;
+    var sec = q.section;
+    el.quizSection.textContent = sec.num + (sec.title ? ' · ' + sec.title : '');
+    el.quizSectionDesc.textContent = sec.desc || '';
+    el.quizSectionDesc.hidden = !sec.desc;
+
+    if (cur.kind === 'main') {
+      el.quizCount.textContent = 'Вопрос ' + (cur.idx + 1) + ' из ' + mainQs.length;
+      showProgress('Вопрос ' + (cur.idx + 1) + ' из ' + mainQs.length, ((cur.idx + 1) / mainQs.length) * 100);
+    } else {
+      el.quizCount.textContent = 'Бонус ' + (cur.idx + 1) + ' из ' + bonusQs.length;
+      showProgress('Бонус ' + (cur.idx + 1) + ' из ' + bonusQs.length, ((cur.idx + 1) / bonusQs.length) * 100);
+    }
+
+    el.quizQuestion.textContent = '';
+    if (q.num) {
+      var numSpan = document.createElement('span');
+      numSpan.className = 'q-num';
+      numSpan.textContent = q.num;
+      el.quizQuestion.appendChild(numSpan);
+    }
+    el.quizQuestion.appendChild(document.createTextNode(q.text));
+    el.quizHint.textContent = q.hint || '';
+    el.quizHint.hidden = !q.hint;
+
+    var wrap = el.quizAnswer;
+    wrap.textContent = '';
+
+    var a = getA(q.key);
+    el.customLabel.textContent = q.customLabel || 'Свой вариант / комментарий';
+    el.customInput.placeholder = q.customPlaceholder || '';
+    el.customInput.value = a.custom || '';
+    el.customWrap.hidden = !q.customLabel;
+
+    if (q.type === 'radio' || q.type === 'checkbox') {
+      var isRadio = q.type === 'radio';
+      var opts = document.createElement('div');
+      opts.className = 'opts';
+      q.options.forEach(function (opt) {
+        var lab = document.createElement('label');
+        lab.className = 'opt ' + (isRadio ? 'opt--radio' : 'opt--check');
+        var inp = document.createElement('input');
+        inp.type = isRadio ? 'radio' : 'checkbox';
+        inp.name = 'q_' + q.key;
+        inp.value = opt.v;
+        inp.checked = a.a.indexOf(opt.v) !== -1;
+        if (inp.checked) lab.classList.add('is-checked');
+        var mark = document.createElement('span');
+        mark.className = 'opt__mark';
+        mark.setAttribute('aria-hidden', 'true');
+        var txt = document.createElement('span');
+        txt.textContent = opt.t;
+        lab.appendChild(inp);
+        lab.appendChild(mark);
+        lab.appendChild(txt);
+        inp.addEventListener('change', function () {
+          if (isRadio) {
+            qsa('.opt', opts).forEach(function (l) { l.classList.remove('is-checked'); });
+            lab.classList.add('is-checked');
+            ans(q.key).a = [opt.v];
+          } else {
+            lab.classList.toggle('is-checked', inp.checked);
+            ans(q.key).a = qsa('input:checked', opts).map(function (i) { return i.value; });
+          }
+          save();
+          updateNextLabel();
+          pandaReact(q);
+          if (isRadio && shouldAutoAdvance(q)) scheduleNext(480);
+        });
+        opts.appendChild(lab);
+      });
+      wrap.appendChild(opts);
+    } else if (q.type === 'scale') {
+      var box = document.createElement('div');
+      box.className = 'scale-box';
+      var valBox = document.createElement('div');
+      valBox.className = 'scale-value';
+      var numEl = document.createElement('b');
+      var curVal = a.a[0] ? parseInt(a.a[0], 10) : 5;
+      if (!curVal || curVal < 1 || curVal > 10) curVal = 5;
+      numEl.textContent = String(curVal);
+      var ofEl = document.createElement('small');
+      ofEl.textContent = 'из 10';
+      valBox.appendChild(numEl);
+      valBox.appendChild(ofEl);
+      var track = document.createElement('div');
+      track.className = 'scale-track';
+      var range = document.createElement('input');
+      range.type = 'range';
+      range.min = '1';
+      range.max = '10';
+      range.step = '1';
+      range.value = String(curVal);
+      range.className = 'scale-range';
+      range.id = 'scale-range';
+      range.setAttribute('aria-label', q.text + ' (от 1 до 10)');
+      var labels = document.createElement('div');
+      labels.className = 'scale-labels';
+      var l1 = document.createElement('span');
+      l1.textContent = (q.scaleLegend && q.scaleLegend[0]) || '1 — не важно';
+      var l2 = document.createElement('span');
+      l2.textContent = (q.scaleLegend && q.scaleLegend[1]) || '10 — критично';
+      labels.appendChild(l1);
+      labels.appendChild(l2);
+      track.appendChild(range);
+      track.appendChild(labels);
+      box.appendChild(valBox);
+      box.appendChild(track);
+      wrap.appendChild(box);
+      range.addEventListener('input', function () { numEl.textContent = range.value; });
+      range.addEventListener('change', function () {
+        ans(q.key).a = [range.value];
+        save();
+        updateNextLabel();
+        pandaReact(q);
+      });
+    }
+
+    el.btnBack.textContent = '← Назад';
+    updateNextLabel();
+    pandaIntro(q, cur.kind, cur.idx);
+    try { el.quizQuestion.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function goNext() {
+    clearAuto();
+    if (!current) return;
+    var cur = current;
+    var q = cur.q;
+    if (q.type === 'scale') {
+      var range = $('scale-range');
+      if (range) {
+        ans(q.key).a = [range.value];
+        save();
       }
+    }
+    if (cur.kind === 'main') {
+      if (cur.idx < mainQs.length - 1) showStep('q:' + (cur.idx + 1));
+      else showStep('bonus-invite');
+    } else {
+      if (cur.idx < bonusQs.length - 1) showStep('b:' + (cur.idx + 1));
+      else showStep('result');
+    }
+  }
+
+  function goBack() {
+    clearAuto();
+    if (!current) { showIntro(); return; }
+    var cur = current;
+    if (cur.kind === 'main') {
+      if (cur.idx > 0) showStep('q:' + (cur.idx - 1));
+      else showIntro();
+    } else {
+      if (cur.idx > 0) showStep('b:' + (cur.idx - 1));
+      else showStep('bonus-invite');
+    }
+  }
+
+  // ---------- result ----------
+  function computeResult() {
+    function vals(key) { return getA(key).a; }
+    function first(key) { var v = vals(key); return v.length ? v[0] : ''; }
+    function custom(key) { return (getA(key).custom || '').trim(); }
+
+    var q1 = first('1');
+    var q1c = custom('1');
+    var role = ROLE_MAP[q1] || q1 || q1c || 'Закупщик крепежа';
+    var n10 = parseInt(first('10'), 10) || 0;
+    var n11 = parseInt(first('11'), 10) || 0;
+    var n12 = parseInt(first('12'), 10) || 0;
+    var n13 = parseInt(first('13'), 10) || 0;
+    var n14 = parseInt(first('14'), 10) || 0;
+    var q8 = first('8') || '';
+    var analogOpen = /Готовы к аналогу|Всегда ищем/.test(q8);
+    var docsAll = vals('9');
+    var docs = docsAll.filter(function (x) { return x !== 'Документы не требуются'; });
+    var docsNone = docsAll.indexOf('Документы не требуются') !== -1 && !docs.length;
+    var dirs = vals('2');
+    var b3 = first('b3');
+    var b2 = vals('b2');
+    var answeredMain = mainQs.filter(function (q) { return hasAns(q.key); }).length;
+    var answeredBonus = bonusQs.filter(function (q) { return hasAns(q.key); }).length;
+
+    var chips = [];
+    function addChip(t) { if (t && chips.indexOf(t) === -1) chips.push(t); }
+    if (n10 >= 8) addChip('Быстрый счёт');
+    if (n11 >= 8) addChip('Быстрые ответы');
+    if (n12 >= 8) addChip('Быстрая доставка');
+    if (n13 >= 8) addChip('Цена');
+    if (n14 >= 8) addChip('Проверенные поставщики');
+    if (analogOpen) addChip('Аналоги допустимы');
+    vals('7').slice(0, 5).forEach(addChip);
+    if (!chips.length) vals('15').slice(0, 3).forEach(addChip);
+
+    var badges = [];
+    if (n10 >= 8 || n11 >= 8 || n12 >= 8) badges.push('Скорость решает');
+    if (n13 >= 8) badges.push('Цена под контролем');
+    if (n14 >= 8) badges.push('Проверенный партнёр');
+    if (docs.length) badges.push('Хранитель документов');
+    if (analogOpen) badges.push('Открыт к аналогам');
+    if (/^Да/.test(b3)) badges.push('Пионер автоматизации');
+
+    var details = [];
+    if (dirs.length) details.push({ label: 'Направления', text: dirs.join(', ') });
+    if (docs.length) details.push({ label: 'Документы', text: docs.join(', ') });
+    else if (docsNone) details.push({ label: 'Документы', text: 'не требуются' });
+    if (vals('15').length) details.push({ label: 'Что важно у поставщика', text: vals('15').join(', ') });
+    if (b2.length) details.push({ label: 'Агенту доверили бы', text: b2.join(', ') });
+    if (b3) details.push({ label: 'Пилот агента', text: b3 });
+
+    var subtitle;
+    if (answeredMain === 0) subtitle = 'Вы пока не ответили на вопросы — оставьте контакт, и мы уточним задачи лично.';
+    else subtitle = 'Собрали ваш профиль по ответам: учтём эти приоритеты в подборе, расчёте и сервисе.';
+    var note = 'Отвечено: ' + answeredMain + ' из ' + mainQs.length + ' вопросов' + (answeredBonus ? ' + бонус ' + answeredBonus + '/' + bonusQs.length : '');
+    return { role: role, subtitle: subtitle, note: note, chips: chips, badges: badges, details: details };
+  }
+
+  function renderResult() {
+    state.submitted = false;
+    var rd = computeResult();
+    el.resultTitle.textContent = rd.role;
+    el.resultSub.textContent = rd.subtitle;
+    el.resultNote.textContent = rd.note;
+
+    el.resultBadges.textContent = '';
+    rd.badges.forEach(function (b) {
+      var s = document.createElement('span');
+      s.className = 'rbadge';
+      s.textContent = '✓ ' + b;
+      el.resultBadges.appendChild(s);
+    });
+    el.badgesWrap.hidden = !rd.badges.length;
+
+    el.resultChips.textContent = '';
+    rd.chips.forEach(function (c) {
+      var s = document.createElement('span');
+      s.className = 'chip';
+      s.textContent = c;
+      el.resultChips.appendChild(s);
+    });
+    el.chipsWrap.hidden = !rd.chips.length;
+
+    el.resultDetails.textContent = '';
+    rd.details.forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'result-row';
+      var b = document.createElement('b');
+      b.textContent = d.label + ': ';
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(d.text));
+      el.resultDetails.appendChild(row);
+    });
+    el.detailsWrap.hidden = !rd.details.length;
+
+    el.contactForm.hidden = false;
+    el.successCard.hidden = true;
+    el.status.textContent = '';
+    el.status.className = 'submit-status';
+    el.btnSubmit.disabled = false;
+    el.btnSubmit.textContent = 'Отправить ответы';
+  }
+
+  // ---------- submit ----------
+  function buildPayload() {
+    var answers = ALL_QS.map(function (q) {
+      var a = getA(q.key);
+      var v = (a.a || []).slice();
+      if (q.type === 'scale' && v.length) v = [v[0] + ' из 10'];
+      var sec = q.section.num + (q.section.title ? ' · ' + q.section.title : '');
+      return { sec: sec, n: q.num, q: q.text, a: v.join('; '), custom: (a.custom || '').trim() };
+    });
+    var ch = document.querySelector('input[name="contact_channel"]:checked');
+    var gotcha = el.contactForm.querySelector('input[name="_gotcha"]');
+    return {
+      contact_email: el.email.value.trim(),
+      contact_name: el.name.value.trim(),
+      contact_channel: ch ? ch.value : '',
+      contact_channel_custom: el.channelCustom.value.trim(),
+      answers: answers,
+      _gotcha: gotcha ? gotcha.value : ''
+    };
+  }
+  function setStatus(text, cls) {
+    el.status.textContent = text;
+    el.status.className = 'submit-status' + (cls ? ' ' + cls : '');
+  }
+
+  el.contactForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = el.email.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      el.email.classList.add('is-error');
+      try { el.email.focus(); } catch (err) {}
       setStatus('Пожалуйста, укажите корректный e-mail — на него мы сможем ответить.', 'is-error');
       return;
     }
-    if (emailInput) emailInput.classList.remove('is-error');
-    if (btn && btn.disabled) return;
-
-    var checkedChannel = form.querySelector('input[name="contact_channel"]:checked');
-    var payload = {
-      contact_email: email,
-      contact_name: val('contact_name'),
-      contact_channel: checkedChannel ? checkedChannel.value : '',
-      contact_channel_custom: val('contact_channel_custom'),
-      answers: collectAnswers(),
-      _gotcha: (form.querySelector('input[name="_gotcha"]') || {}).value || ''
-    };
-
-    var oldText = btn ? btn.textContent : 'Отправить ответы';
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+    el.email.classList.remove('is-error');
+    if (el.btnSubmit.disabled) return;
+    el.btnSubmit.disabled = true;
+    el.btnSubmit.textContent = 'Отправляем…';
     setStatus('', '');
-
     fetch('send.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(buildPayload())
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (!r.ok || !data || !data.ok) {
@@ -684,22 +1062,77 @@
         return data;
       });
     }).then(function () {
-      if (btn) btn.textContent = 'Ответы отправлены ✓';
-      setStatus('Спасибо! Ответы отправлены. Мы свяжемся с вами.', 'is-success');
+      state.submitted = true;
+      clearSaved();
+      el.contactForm.hidden = true;
+      el.successCard.hidden = false;
       if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_submit'); } catch (err) {} }
-      if (statusEl && statusEl.scrollIntoView) {
-        try { statusEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
-      }
+      try { el.successCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
     }).catch(function (err) {
-      if (btn) { btn.disabled = false; btn.textContent = oldText; }
+      el.btnSubmit.disabled = false;
+      el.btnSubmit.textContent = 'Отправить ответы';
       setStatus((err && err.message) ? err.message : 'Не удалось отправить ответы. Попробуйте ещё раз.', 'is-error');
       if (window.console && console.warn) console.warn('Quiz send failed:', err);
     });
   });
+  el.email.addEventListener('input', function () { el.email.classList.remove('is-error'); });
+  el.contactForm.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'contact_channel') {
+      qsa('.opt--pill', el.contactForm).forEach(function (l) {
+        var inp = l.querySelector('input');
+        l.classList.toggle('is-checked', !!(inp && inp.checked));
+      });
+    }
+  });
 
-  if (emailInput) {
-    emailInput.addEventListener('input', function () { emailInput.classList.remove('is-error'); });
+  // ---------- controls ----------
+  el.btnStart.addEventListener('click', function () {
+    clearSaved();
+    state = freshState();
+    if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_start'); } catch (err) {} }
+    showStep('q:0');
+  });
+  el.btnContinue.addEventListener('click', function () {
+    var step = state.step && state.step !== 'intro' ? state.step : 'q:0';
+    showStep(step);
+  });
+  el.btnNext.addEventListener('click', function () { clearAuto(); goNext(); });
+  el.btnBack.addEventListener('click', function () { clearAuto(); goBack(); });
+  el.bonusYes.addEventListener('click', function () { state.bonus = true; save(); showStep('b:0'); });
+  el.bonusNo.addEventListener('click', function () { state.bonus = false; save(); showStep('result'); });
+  el.bonusBack.addEventListener('click', function () { showStep('q:' + (mainQs.length - 1)); });
+  el.btnEdit.addEventListener('click', function () {
+    if (state.bonus === true) showStep('b:' + (bonusQs.length - 1));
+    else showStep('q:' + (mainQs.length - 1));
+  });
+  el.btnRestart.addEventListener('click', function () {
+    clearSaved();
+    state = freshState();
+    showIntro();
+  });
+  $('top-brand').addEventListener('click', function () { showIntro(); });
+  el.customInput.addEventListener('focus', function () { clearAuto(); });
+  el.customInput.addEventListener('input', function () {
+    if (!current) return;
+    ans(current.q.key).custom = el.customInput.value;
+    save();
+    updateNextLabel();
+  });
+  el.customInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearAuto(); goNext(); }
+  });
+
+  // ---------- init ----------
+  var saved = loadSaved();
+  if (saved) {
+    state = {
+      answers: saved.answers || {},
+      step: saved.step || 'q:0',
+      bonus: saved.bonus === true ? true : (saved.bonus === false ? false : null),
+      submitted: false
+    };
   }
+  showIntro();
 })();
 </script>
 </body>
