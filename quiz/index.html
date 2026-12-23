@@ -255,52 +255,47 @@
     .panda-pic.is-hop { animation: pandaHop .5s ease; }
     @keyframes pandaHop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-8px) rotate(-1.5deg); } 70% { transform: translateY(-2px); } }
 
-    /* --- bonus invite --- */
+    /* --- bonus invite / AI --- */
     .bonus-card {
-      max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #f6d8b6;
-      border-radius: 24px; padding: clamp(24px, 4vw, 42px); text-align: center; box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+      background-color: #fbfcff;
+      background-image: linear-gradient(rgba(251, 252, 255, .68), rgba(251, 252, 255, .68)), url(assets/ai-pattern.svg);
+      background-size: auto, 480px auto;
+      background-position: center;
+      border: 1px solid #cfdcee; border-radius: 22px;
+      padding: clamp(22px, 3vw, 36px) clamp(20px, 3vw, 34px);
+      text-align: center; box-shadow: var(--shadow);
     }
-    .bonus-visual { position: relative; width: 176px; height: 132px; margin: 0 auto 14px; }
-    .bonus-visual picture {
-      position: absolute; left: 0; bottom: 0; display: block; width: 118px; height: 118px;
-      border-radius: 24px; overflow: hidden; background: #f6f6f6;
-      box-shadow: 0 12px 24px -14px rgba(16, 42, 67, .45);
+    .ai-circle {
+      position: relative; width: 148px; height: 148px; margin: 0 auto 18px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
     }
-    .bonus-visual picture img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .ai-badge {
-      position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; justify-content: center;
-      padding: 8px 14px 9px; border-radius: 14px;
-      background: linear-gradient(120deg, #102a43, #2b6cb0, #6d5bd0, #f28c28, #102a43);
-      background-size: 320% 320%;
-      color: #fff; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: .06em;
-      box-shadow: 0 12px 26px -10px rgba(43, 108, 176, .75), inset 0 0 0 1px rgba(255, 255, 255, .18);
-      animation: aiGradient 5s ease infinite;
+    .ai-circle::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, #102a43, #2b6cb0, #6d5bd0, #f28c28, #102a43);
+      animation: aiSpin 7s linear infinite;
     }
-    .ai-badge::before {
-      content: ""; position: absolute; inset: -5px; border-radius: 18px;
-      border: 1.5px solid rgba(92, 140, 255, .45); pointer-events: none;
-      animation: aiRing 2.4s ease-in-out infinite;
+    .ai-circle::after {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 26%, #23496b, #102a43 72%);
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14);
+    }
+    .ai-circle__core {
+      position: relative; z-index: 2; color: #fff; font-weight: 800; font-size: 48px;
+      line-height: 1; letter-spacing: .03em; display: inline-flex; align-items: center;
+    }
+    .ai-circle__spark {
+      position: absolute; right: -6px; top: -8px; font-size: 18px; color: #ffd28a;
+      animation: aiSpark 1.8s ease-in-out infinite;
     }
     .ai-badge__text { display: inline-flex; gap: 1px; }
     .ai-badge__text span { display: inline-block; animation: aiLetter 2s ease-in-out infinite; }
     .ai-badge__text span:nth-child(2) { animation-delay: .28s; }
-    .ai-badge__spark {
-      position: absolute; right: -6px; top: -7px; font-size: 12px; color: #ffd28a;
-      animation: aiSpark 1.8s ease-in-out infinite;
-    }
     @keyframes aiLetter {
       0%, 100% { transform: translateY(0); opacity: 1; text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
-      45% { transform: translateY(-3px); opacity: .82; text-shadow: 0 0 14px rgba(255, 255, 255, .95); }
+      45% { transform: translateY(-4px); opacity: .82; text-shadow: 0 0 16px rgba(255, 255, 255, .95); }
     }
-    @keyframes aiGradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes aiRing {
-      0%, 100% { transform: scale(1); opacity: .55; }
-      50% { transform: scale(1.08); opacity: .15; }
-    }
+    @keyframes aiSpin { to { transform: rotate(360deg); } }
     @keyframes aiSpark {
       0%, 100% { opacity: .4; transform: scale(.85) rotate(0deg); }
       50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
@@ -309,10 +304,20 @@
       display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em;
       text-transform: uppercase; color: var(--orange-dark); margin-bottom: 8px;
     }
-    .bonus-card h2 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; color: var(--navy); }
-    .bonus-card p { margin: 0 auto 26px; max-width: 640px; color: #33495e; font-size: clamp(16.5px, 1.8vw, 19px); line-height: 1.55; }
+    .bonus-card h2 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; color: var(--navy); }
+    .bonus-card p { margin: 0 auto 26px; max-width: 560px; color: #33495e; font-size: clamp(16.5px, 1.8vw, 19px); line-height: 1.55; }
     .bonus-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .bonus-back { margin-top: 18px; }
+    .bonus-card .edit-link { color: var(--blue); font-weight: 600; }
+
+    /* AI-текстура в карточке бонусных вопросов */
+    #screen-quiz.is-bonus .quiz-card {
+      background-color: #fbfcff;
+      background-image: linear-gradient(rgba(251, 252, 255, .68), rgba(251, 252, 255, .68)), url(assets/ai-pattern.svg);
+      background-size: auto, 480px auto;
+      background-position: center;
+      border-color: #cfdcee;
+    }
 
     /* --- result --- */
     .result-card {
@@ -510,25 +515,34 @@
 
   <!-- ЭКРАН 3: БОНУС -->
   <section class="screen" id="screen-bonus" hidden>
-    <div class="bonus-card">
-      <div class="bonus-visual" aria-hidden="true">
-        <picture>
-          <source srcset="assets/panda-sm.webp" type="image/webp">
-          <img src="assets/panda-sm.png" alt="" width="120" height="120">
-        </picture>
-        <div class="ai-badge">
-          <span class="ai-badge__text"><span>A</span><span>I</span></span>
-          <span class="ai-badge__spark">✦</span>
+    <div class="quiz-layout">
+      <div class="quiz-main">
+        <div class="bonus-card">
+          <div class="ai-circle" aria-hidden="true">
+            <div class="ai-circle__core">
+              <span class="ai-badge__text"><span>A</span><span>I</span></span>
+              <span class="ai-circle__spark">✦</span>
+            </div>
+          </div>
+          <span class="eyebrow">Основная часть готова</span>
+          <h2>Хотите ещё 3 коротких вопроса про автоматизацию процесса?</h2>
+          <p>Мы тестируем ИИ-агента, который помогает с заявками, подбором аналогов и счетами. Расскажите, что думаете, — а в конце покажем ваш профиль. Это займёт меньше минуты.</p>
+          <div class="bonus-actions">
+            <button class="btn btn--lg" id="btn-bonus-yes" type="button">Да, интересно</button>
+            <button class="btn btn--ghost btn--lg" id="btn-bonus-no" type="button">Нет, к результату</button>
+          </div>
+          <div class="bonus-back"><button class="edit-link" id="btn-bonus-back" type="button">← Вернуться к вопросам</button></div>
         </div>
       </div>
-      <span class="eyebrow">Основная часть готова</span>
-      <h2>Хотите ещё 3 коротких вопроса про автоматизацию процесса?</h2>
-      <p>Мы тестируем ИИ-агента, который помогает с заявками, подбором аналогов и счетами. Расскажите, что думаете, — а в конце покажем ваш профиль. Это займёт меньше минуты.</p>
-      <div class="bonus-actions">
-        <button class="btn btn--lg" id="btn-bonus-yes" type="button">Да, интересно</button>
-        <button class="btn btn--ghost btn--lg" id="btn-bonus-no" type="button">Нет, к результату</button>
-      </div>
-      <div class="bonus-back"><button class="edit-link" id="btn-bonus-back" type="button">← Вернуться к вопросам</button></div>
+      <aside class="quiz-side">
+        <div class="panda-card">
+          <picture class="panda-pic">
+            <source srcset="assets/panda-free.webp" type="image/webp">
+            <img src="assets/panda-free.png" alt="" width="500" height="730">
+          </picture>
+          <div class="panda-bubble">Осталось чуть-чуть! Три вопроса — и покажу ваш профиль.</div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -778,7 +792,8 @@
   }
   function revealBonus() {
     revealEls([
-      document.querySelector('.bonus-visual'),
+      document.querySelector('#screen-bonus .panda-card'),
+      document.querySelector('#screen-bonus .ai-circle'),
       document.querySelector('.bonus-card .eyebrow'),
       document.querySelector('.bonus-card h2'),
       document.querySelector('.bonus-card p'),
@@ -955,6 +970,8 @@
     clearAuto();
     var q = cur.q;
     var sec = q.section;
+    var quizScreen = $('screen-quiz');
+    if (quizScreen) quizScreen.classList.toggle('is-bonus', cur.kind === 'bonus');
     el.quizSection.textContent = sec.num + (sec.title ? ' · ' + sec.title : '');
     el.quizSectionDesc.textContent = sec.desc || '';
     el.quizSectionDesc.hidden = !sec.desc;

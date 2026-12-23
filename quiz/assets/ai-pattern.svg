@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2b6cb0" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="360" fill="url(#grid)"/>
+  <g stroke="#2b6cb0" stroke-width="1.4" opacity=".34">
+    <path d="M92 92 C 140 74, 176 70, 208 72"/>
+    <path d="M92 92 C 110 140, 122 176, 150 212"/>
+    <path d="M208 72 C 268 62, 316 72, 366 96"/>
+    <path d="M208 72 C 232 110, 252 136, 280 160"/>
+    <path d="M150 212 C 190 230, 226 226, 262 208"/>
+    <path d="M280 160 C 304 190, 302 216, 270 246"/>
+    <path d="M366 96 C 388 150, 376 186, 340 214"/>
+    <path d="M270 246 C 330 262, 380 262, 420 282"/>
+    <path d="M340 214 C 360 236, 370 256, 366 96" stroke-dasharray="4 5"/>
+    <path d="M150 212 C 116 250, 86 278, 64 318" stroke-dasharray="4 5"/>
+  </g>
+  <g opacity=".35">
+    <rect x="28" y="150" width="52" height="8" rx="4" fill="#6d5bd0"/>
+    <rect x="28" y="164" width="34" height="8" rx="4" fill="#2b6cb0"/>
+    <rect x="28" y="178" width="44" height="8" rx="4" fill="#2b6cb0" opacity=".6"/>
+    <rect x="392" y="198" width="58" height="8" rx="4" fill="#2b6cb0" opacity=".6"/>
+    <rect x="392" y="212" width="38" height="8" rx="4" fill="#6d5bd0"/>
+  </g>
+  <g opacity=".5" stroke="#2b6cb0" stroke-width="1.5">
+    <ellipse cx="150" cy="212" rx="26" ry="9" fill="#eef4fb"/>
+    <path d="M124 212 v26 c0 5 12 9 26 9 s26-4 26-9 v-26" fill="#eef4fb"/>
+    <path d="M124 225 c0 5 12 9 26 9 s26-4 26-9"/>
+  </g>
+  <g>
+    <circle cx="92" cy="92" r="38" fill="#fff" opacity=".85"/>
+    <circle cx="92" cy="92" r="38" stroke="#2b6cb0" stroke-width="1.8" opacity=".55"/>
+    <circle cx="92" cy="92" r="30" stroke="#6d5bd0" stroke-width="1.2" stroke-dasharray="3 4" opacity=".55"/>
+    <text x="92" y="101" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#2b6cb0" opacity=".72">AI</text>
+  </g>
+  <g>
+    <rect x="208" y="44" width="112" height="56" rx="16" fill="#fff" opacity=".85"/>
+    <rect x="208" y="44" width="112" height="56" rx="16" stroke="#2b6cb0" stroke-width="1.8" opacity=".55"/>
+    <circle cx="232" cy="72" r="5" fill="#2b6cb0" opacity=".55"/>
+    <text x="272" y="79" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" fill="#2b6cb0" opacity=".72">CRM</text>
+  </g>
+  <g>
+    <rect x="332" y="70" width="86" height="52" rx="14" fill="#fff" opacity=".85"/>
+    <rect x="332" y="70" width="86" height="52" rx="14" stroke="#f28c28" stroke-width="1.8" opacity=".6"/>
+    <text x="375" y="104" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#d97316" opacity=".72">1C</text>
+  </g>
+  <g fill="#fff" stroke="#2b6cb0" stroke-width="1.5" opacity=".55">
+    <circle cx="280" cy="160" r="11"/>
+    <circle cx="270" cy="246" r="13"/>
+    <circle cx="340" cy="214" r="10" stroke="#6d5bd0"/>
+    <circle cx="420" cy="282" r="12"/>
+    <circle cx="64" cy="318" r="10" stroke="#f28c28"/>
+    <circle cx="176" cy="300" r="8" stroke="#6d5bd0"/>
+  </g>
+  <g fill="#2b6cb0" opacity=".55">
+    <circle cx="280" cy="160" r="4"/>
+    <circle cx="270" cy="246" r="5"/>
+    <circle cx="340" cy="214" r="4" fill="#6d5bd0"/>
+    <circle cx="420" cy="282" r="4.5"/>
+    <circle cx="64" cy="318" r="4" fill="#f28c28"/>
+    <circle cx="176" cy="300" r="3" fill="#6d5bd0"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#2b6cb0" opacity=".5">
+    <text x="222" y="308">API</text>
+    <text x="408" y="44">DATA</text>
+    <text x="30" y="248">SYNC</text>
+  </g>
+</svg>
