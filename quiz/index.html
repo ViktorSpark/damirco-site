@@ -7,6 +7,11 @@
   <meta name="description" content="Квиз для клиентов ДАМИР ГРУПП: соберём ваш профиль закупщика за пару минут и подберём крепёж под ваши задачи.">
   <title>Соберём ваш профиль закупщика — квиз ДАМИР ГРУПП</title>
   <style>
+    @property --neon-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
     :root {
       --navy: #102a43;
       --navy-soft: #1d3b57;
@@ -268,11 +273,11 @@
       padding: 0; box-shadow: none; text-align: center;
     }
     .panda-pic {
-      display: flex; align-items: flex-end; justify-content: center;
+      position: relative; display: block;
       flex: 1 1 auto; min-height: 150px; width: 100%;
     }
     .panda-pic img {
-      display: block; width: 100%; height: 100%; max-height: 100%;
+      position: absolute; inset: 0; display: block; width: 100%; height: 100%;
       object-fit: contain; object-position: center bottom;
     }
     .panda-bubble {
@@ -294,9 +299,66 @@
     .panda-pic.is-hop { animation: pandaHop .5s ease; }
     @keyframes pandaHop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-8px) rotate(-1.5deg); } 70% { transform: translateY(-2px); } }
 
+    /* --- AI-блок: неоновая рамка, печать агента --- */
+    #screen-quiz.is-bonus .quiz-card, .bonus-card { border-color: transparent; position: relative; }
+    #screen-quiz.is-bonus .quiz-card::before, .bonus-card::before {
+      content: ""; position: absolute; inset: -1px; border-radius: 23px; padding: 2px;
+      background: conic-gradient(from var(--neon-angle),
+        rgba(255, 45, 85, 0) 0deg,
+        #ff2d55 42deg,
+        #c026d3 92deg,
+        #7c3aed 142deg,
+        rgba(124, 58, 237, 0) 200deg,
+        rgba(255, 45, 85, 0) 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: neonSpin 4.5s linear infinite;
+      pointer-events: none; z-index: 5;
+      filter: drop-shadow(0 0 4px rgba(255, 45, 85, .45)) drop-shadow(0 0 8px rgba(124, 58, 237, .35));
+    }
+    @keyframes neonSpin { to { --neon-angle: 360deg; } }
+
+    .typed-text {
+      background: linear-gradient(90deg, #c2185b 0%, #8e24aa 32%, #5e35b1 62%, #1565c0 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: textGradient 5s linear infinite;
+    }
+    @keyframes textGradient { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    .type-cursor {
+      display: inline-block; width: .5ch; height: .9em; margin-left: 4px; vertical-align: -.08em;
+      border-radius: 2px; background: linear-gradient(180deg, #ff2d55, #7c3aed);
+      animation: cursorBlink .85s steps(1) infinite;
+    }
+    @keyframes cursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .opt.is-pending { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .opt.is-console-in { animation: consoleLineIn .28s cubic-bezier(.2, .8, .2, 1) both; }
+    @keyframes consoleLineIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .opt__label.is-gradient {
+      background: linear-gradient(90deg, #ff2d55, #c026d3, #7c3aed);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* --- робот Ева (только в AI-блоке) --- */
+    .eva { display: none; }
+    #screen-quiz.is-bonus .quiz-layout, #screen-bonus .quiz-layout { grid-template-columns: minmax(0, 1fr) clamp(310px, 34vw, 390px); }
+    #screen-quiz.is-bonus .panda-card, #screen-bonus .panda-card { position: relative; }
+    #screen-quiz.is-bonus .panda-pic img, #screen-bonus .panda-pic img { object-position: right bottom; }
+    #screen-quiz.is-bonus .eva, #screen-bonus .eva {
+      display: block; position: absolute; z-index: 3; pointer-events: none;
+      left: -34px; bottom: 30%; width: clamp(96px, 10.5vw, 132px);
+      animation: evaFloat 4.6s ease-in-out infinite;
+      filter: drop-shadow(0 12px 16px rgba(16, 42, 67, .18));
+    }
+    .eva picture { display: block; width: 100%; }
+    .eva img { width: 100%; height: auto; display: block; }
+    @keyframes evaFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+
     /* --- bonus invite / AI --- */
     .bonus-card {
-      position: relative; overflow: hidden;
+      position: relative; overflow: visible;
       background: #fff;
       border: 1px solid #cfdcee; border-radius: 22px;
       padding: clamp(22px, 3vw, 36px) clamp(20px, 3vw, 34px);
@@ -433,10 +495,12 @@
       .hero__media .bubble { left: 12px; top: 12px; max-width: 210px; font-size: 13.5px; }
       .video-play-btn { font-size: 11px; padding: 7px 10px; bottom: 10px; }
       .quiz-layout { grid-template-columns: 1fr; }
+      #screen-quiz.is-bonus .quiz-layout, #screen-bonus .quiz-layout { grid-template-columns: 1fr; }
       .quiz-side { order: -1; display: block; }
+      #screen-quiz.is-bonus .eva, #screen-bonus .eva { left: 58px; right: auto; bottom: 0; top: auto; width: 46px; }
       .panda-card { flex-direction: row; align-items: flex-end; text-align: left; gap: 12px; height: auto; }
-      .panda-pic { width: 94px; flex: 0 0 94px; height: auto; min-height: 0; }
-      .panda-pic img { height: auto; max-height: 125px; }
+      .panda-pic { width: 94px; flex: 0 0 94px; height: 125px; min-height: 0; }
+      .panda-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
       .panda-bubble { flex: 1; padding: 11px 13px; font-size: 15.5px; line-height: 1.35; text-align: left; }
       .panda-bubble::after {
         left: -8px; top: 50%; bottom: auto; width: 12px; height: 12px;
@@ -542,6 +606,12 @@
             <img src="assets/panda-free.png" alt="" width="500" height="730">
           </picture>
           <div class="panda-bubble" id="panda-bubble" aria-live="polite">Выбирайте вариант — я рядом.</div>
+          <div class="eva" aria-hidden="true">
+            <picture>
+              <source srcset="assets/eva.webp" type="image/webp">
+              <img src="assets/eva.png" alt="" width="340" height="466">
+            </picture>
+          </div>
         </div>
       </aside>
     </div>
@@ -575,6 +645,12 @@
             <img src="assets/panda-free.png" alt="" width="500" height="730">
           </picture>
           <div class="panda-bubble">Осталось чуть-чуть! Три вопроса — и покажу ваш профиль.</div>
+          <div class="eva" aria-hidden="true">
+            <picture>
+              <source srcset="assets/eva.webp" type="image/webp">
+              <img src="assets/eva.png" alt="" width="340" height="466">
+            </picture>
+          </div>
         </div>
       </aside>
     </div>
@@ -824,6 +900,80 @@
     list.push(el.customWrap, document.querySelector('.quiz-actions'));
     revealEls(list, 55);
   }
+  // ---------- консольная печать для AI-вопросов ----------
+  var typeTimers = [];
+  function later(fn, ms) { var t = setTimeout(fn, ms); typeTimers.push(t); return t; }
+  function clearTyping() { typeTimers.forEach(function (t) { clearTimeout(t); }); typeTimers = []; }
+  function revealBonusQuestion() {
+    revealEls([
+      document.querySelector('.quiz-side .panda-card'),
+      document.querySelector('.quiz-meta'),
+      el.quizSectionDesc,
+      el.customWrap,
+      document.querySelector('.quiz-actions')
+    ], 55);
+    startBonusTyping();
+  }
+  function startBonusTyping() {
+    clearTyping();
+    var typed = $('typed-question');
+    var cursor = $('question-cursor');
+    var full = el.quizQuestion.getAttribute('data-full') || '';
+    var labels = qsa('#quiz-answer .opt');
+    if (!typed) return;
+    if (reduceMotion) {
+      typed.textContent = full;
+      if (cursor) cursor.hidden = true;
+      labels.forEach(function (lab) {
+        var t = lab.querySelector('.opt__label');
+        if (t) t.textContent = lab.getAttribute('data-full') || t.textContent;
+        lab.classList.remove('is-pending', 'is-console-in');
+      });
+      return;
+    }
+    labels.forEach(function (lab) {
+      var t = lab.querySelector('.opt__label');
+      if (!t) return;
+      lab.setAttribute('data-full', t.textContent);
+      t.textContent = '';
+      lab.classList.add('is-pending');
+    });
+    typed.textContent = '';
+    if (cursor) cursor.hidden = false;
+    var chars = Array.from(full);
+    var i = 0;
+    function typeQ() {
+      if (i >= chars.length) {
+        later(function () { if (cursor) cursor.hidden = true; typeOption(0); }, 120);
+        return;
+      }
+      typed.textContent += chars[i++];
+      later(typeQ, 8);
+    }
+    function typeOption(idx) {
+      if (idx >= labels.length) return;
+      var lab = labels[idx];
+      lab.classList.remove('is-pending');
+      lab.classList.add('is-console-in');
+      var t = lab.querySelector('.opt__label');
+      var text = lab.getAttribute('data-full') || '';
+      if (!t || !text) { later(function () { typeOption(idx + 1); }, 50); return; }
+      t.classList.add('is-gradient');
+      var cs = Array.from(text);
+      var j = 0;
+      function step() {
+        if (j >= cs.length) {
+          later(function () { t.classList.remove('is-gradient'); typeOption(idx + 1); }, 60);
+          return;
+        }
+        t.textContent += cs[j++];
+        later(step, 5);
+      }
+      step();
+    }
+    typeQ();
+  }
+
   function revealBonus() {
     revealEls([
       document.querySelector('#screen-bonus .panda-card'),
@@ -936,6 +1086,7 @@
   function showIntro() {
     current = null;
     clearAuto();
+    clearTyping();
     document.body.classList.remove('ai-mode');
     showScreen('screen-intro');
     hideProgress();
@@ -954,13 +1105,14 @@
 
   function showStep(step) {
     clearAuto();
+    clearTyping();
     state.step = step;
     save();
     if (step === 'bonus-invite') {
       current = null;
       document.body.classList.add('ai-mode');
       showScreen('screen-bonus');
-      showProgress('Основная часть пройдена', 100);
+      showProgress(window.innerWidth <= 640 ? 'Основная часть' : 'Основная часть пройдена', 100);
       revealBonus();
       return;
     }
@@ -1005,6 +1157,7 @@
 
   function renderQuestion(cur) {
     clearAuto();
+    clearTyping();
     var q = cur.q;
     var sec = q.section;
     var quizScreen = $('screen-quiz');
@@ -1029,7 +1182,23 @@
       numSpan.textContent = q.num;
       el.quizQuestion.appendChild(numSpan);
     }
-    el.quizQuestion.appendChild(document.createTextNode(q.text));
+    if (cur.kind === 'bonus') {
+      var typedSpan = document.createElement('span');
+      typedSpan.className = 'typed-text';
+      typedSpan.id = 'typed-question';
+      var cursorSpan = document.createElement('span');
+      cursorSpan.className = 'type-cursor';
+      cursorSpan.id = 'question-cursor';
+      cursorSpan.setAttribute('aria-hidden', 'true');
+      el.quizQuestion.appendChild(typedSpan);
+      el.quizQuestion.appendChild(cursorSpan);
+      el.quizQuestion.setAttribute('data-full', q.text);
+      el.quizQuestion.setAttribute('aria-label', (q.num ? q.num + ' ' : '') + q.text);
+    } else {
+      el.quizQuestion.removeAttribute('aria-label');
+      el.quizQuestion.removeAttribute('data-full');
+      el.quizQuestion.appendChild(document.createTextNode(q.text));
+    }
     el.quizHint.textContent = q.hint || '';
     el.quizHint.className = 'quiz-hint' + ((q.hint && q.hint.length > 55) ? ' quiz-hint--large' : '');
     el.quizHint.hidden = !q.hint;
@@ -1060,6 +1229,7 @@
         mark.className = 'opt__mark';
         mark.setAttribute('aria-hidden', 'true');
         var txt = document.createElement('span');
+        txt.className = 'opt__label';
         txt.textContent = opt.t;
         lab.appendChild(inp);
         lab.appendChild(mark);
@@ -1131,7 +1301,8 @@
     updateNextLabel();
     pandaIntro(q, cur.kind, cur.idx);
     try { el.quizQuestion.focus({ preventScroll: true }); } catch (e) {}
-    revealQuestion();
+    if (cur.kind === 'bonus') revealBonusQuestion();
+    else revealQuestion();
   }
 
   function goNext() {
