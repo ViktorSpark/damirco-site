@@ -114,12 +114,26 @@
     .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
     .hero__note { margin: 14px 0 0; font-size: 13px; color: #a9c0d6; max-width: 520px; }
     .hero__panda { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .hero__panda picture {
-      display: block; width: min(280px, 100%); aspect-ratio: 1 / 1; overflow: hidden;
-      border-radius: 28px; background: #f6f6f6; border: 1px solid rgba(255, 255, 255, .18);
+    .intro-video-wrap { position: relative; width: min(262px, 100%); }
+    .intro-video {
+      display: block; width: 100%; height: auto; aspect-ratio: 832 / 1104;
+      border-radius: 26px; background: #f6f6f6; object-fit: cover; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .18);
       box-shadow: 0 22px 44px -16px rgba(0, 0, 0, .45);
     }
-    .hero__panda img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .video-play-btn {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 14px; border: 0; border-radius: 999px;
+      background: rgba(16, 42, 67, .88); color: #fff;
+      font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      transition: background .15s ease, transform .15s ease;
+    }
+    .video-play-btn:hover { background: rgba(16, 42, 67, 1); transform: translateX(-50%) scale(1.03); }
+    .video-play-btn svg { width: 15px; height: 15px; display: block; }
     .bubble {
       position: relative; background: #fff; color: var(--navy); border-radius: 16px;
       padding: 11px 15px; font-size: 14px; line-height: 1.4; font-weight: 600;
@@ -148,7 +162,8 @@
     }
     .quiz-question:focus { outline: none; }
     .quiz-question .q-num { color: var(--orange-dark); margin-right: 8px; }
-    .quiz-hint { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+    .quiz-hint { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: #52677c; }
+    .quiz-hint--large { margin-top: 10px; font-size: clamp(16.5px, 1.7vw, 18px); line-height: 1.55; color: #33495e; font-weight: 400; }
     .quiz-answer { margin-top: 22px; }
     .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .opt {
@@ -288,7 +303,7 @@
       text-transform: uppercase; color: var(--orange-dark); margin-bottom: 8px;
     }
     .bonus-card h2 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; color: var(--navy); }
-    .bonus-card p { margin: 0 auto 22px; max-width: 560px; color: var(--muted); font-size: 15px; }
+    .bonus-card p { margin: 0 auto 26px; max-width: 640px; color: #33495e; font-size: clamp(16.5px, 1.8vw, 19px); line-height: 1.55; }
     .bonus-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .bonus-back { margin-top: 18px; }
 
@@ -370,7 +385,9 @@
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; }
       .hero__panda { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; }
-      .hero__panda picture { width: 140px; border-radius: 20px; }
+      .intro-video-wrap { width: 150px; }
+      .intro-video { border-radius: 20px; }
+      .video-play-btn { font-size: 11px; padding: 7px 10px; bottom: 8px; }
       .bubble { text-align: left; max-width: 240px; }
       .bubble::after { display: none; }
       .quiz-layout { grid-template-columns: 1fr; }
@@ -429,10 +446,15 @@
       </div>
       <div class="hero__panda">
         <div class="bubble">Привет! Я помогу собрать ваш профиль. Поехали?</div>
-        <picture>
-          <source srcset="assets/panda.webp" type="image/webp">
-          <img src="assets/panda.png" alt="Панда ДАМИР ГРУПП" width="520" height="520">
-        </picture>
+        <div class="intro-video-wrap">
+          <video id="intro-video" class="intro-video" playsinline preload="auto" poster="assets/panda.png" width="832" height="1104" aria-label="Панда ДАМИР ГРУПП говорит «Привет»">
+            <source src="../images/panda-damir.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="video-play-btn" id="video-play-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+            <span>Включить звук</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -608,8 +630,10 @@
     detailsWrap: $('result-details-wrap'), resultDetails: $('result-details'),
     btnEdit: $('btn-edit'), contactForm: $('quiz-contact-form'), btnSubmit: $('btn-submit'), status: $('quiz-status'),
     successCard: $('success-card'), btnRestart: $('btn-restart'),
-    email: $('contact_email'), name: $('contact_name'), channelCustom: $('contact_channel_custom')
+    email: $('contact_email'), name: $('contact_name'), channelCustom: $('contact_channel_custom'),
+    introVideo: $('intro-video'), videoBtn: $('video-play-btn')
   };
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function freshState() { return { answers: {}, step: 'q:0', bonus: null, submitted: false }; }
   var state = freshState();
@@ -699,9 +723,123 @@
     pandaSay('Следующий вопрос — выбирайте вариант.');
   }
 
+  // ---------- stagger reveal ----------
+  function revealEls(list, step) {
+    if (reduceMotion || !Element.prototype.animate) return;
+    var i = 0;
+    list.forEach(function (node) {
+      if (!node || node.hidden || node.offsetParent === null) return;
+      if (node.getAnimations) node.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} });
+      node.animate(
+        [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 520, delay: i * (step || 65), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+      );
+      i++;
+    });
+  }
+  function revealIntro() {
+    revealEls([
+      document.querySelector('.hero__brand'),
+      document.querySelector('.hero h1'),
+      document.querySelector('.hero__lead'),
+      document.querySelector('.pills'),
+      document.querySelector('.hero__actions'),
+      document.querySelector('.hero__note'),
+      document.querySelector('.hero__panda .bubble'),
+      document.querySelector('.intro-video-wrap')
+    ], 75);
+  }
+  function revealQuestion() {
+    var list = [
+      document.querySelector('.quiz-side .panda-card'),
+      document.querySelector('.quiz-meta'),
+      el.quizSectionDesc,
+      el.quizQuestion,
+      el.quizHint
+    ];
+    var opts = qsa('.opt', el.quizAnswer);
+    if (opts.length) list = list.concat(opts);
+    else list = list.concat(qsa('.scale-box', el.quizAnswer));
+    list.push(el.customWrap, document.querySelector('.quiz-actions'));
+    revealEls(list, 55);
+  }
+  function revealBonus() {
+    revealEls([
+      document.querySelector('.bonus-visual'),
+      document.querySelector('.bonus-card .eyebrow'),
+      document.querySelector('.bonus-card h2'),
+      document.querySelector('.bonus-card p'),
+      document.querySelector('.bonus-actions'),
+      document.querySelector('.bonus-back')
+    ], 75);
+  }
+  function revealResult() {
+    var list = qsa('.result-card > *').filter(function (n) { return !n.hidden; });
+    if (!el.contactForm.hidden) {
+      list = list.concat([
+        el.contactForm.querySelector('h3'),
+        el.contactForm.querySelector('.contact-card__lead'),
+        el.contactForm.querySelector('.fields'),
+        el.contactForm.querySelector('.submit-row'),
+        el.contactForm.querySelector('.privacy')
+      ]);
+    }
+    revealEls(list, 70);
+  }
+  function revealSuccess() {
+    revealEls([
+      el.successCard.querySelector('.success-icon'),
+      el.successCard.querySelector('h3'),
+      el.successCard.querySelector('p'),
+      $('btn-restart')
+    ], 80);
+  }
+
+  // ---------- intro video (with sound) ----------
+  function showVideoBtn() {
+    if (!el.videoBtn) return;
+    var span = el.videoBtn.querySelector('span');
+    if (span) span.textContent = (el.introVideo && el.introVideo.ended) ? 'Повторить' : 'Включить звук';
+    el.videoBtn.hidden = false;
+  }
+  function hideVideoBtn() { if (el.videoBtn) el.videoBtn.hidden = true; }
+  function playIntroVideo() {
+    var v = el.introVideo;
+    if (!v) return;
+    try {
+      v.muted = false;
+      v.volume = 1;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { showVideoBtn(); });
+    } catch (e) { showVideoBtn(); }
+  }
+  if (el.introVideo) {
+    el.introVideo.addEventListener('play', hideVideoBtn);
+    el.introVideo.addEventListener('pause', showVideoBtn);
+    el.introVideo.addEventListener('ended', showVideoBtn);
+    if (el.videoBtn) {
+      el.videoBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (el.introVideo.ended) { try { el.introVideo.currentTime = 0; } catch (err) {} }
+        playIntroVideo();
+      });
+    }
+    el.introVideo.addEventListener('click', function () {
+      if (el.introVideo.paused || el.introVideo.ended) {
+        if (el.introVideo.ended) { try { el.introVideo.currentTime = 0; } catch (err) {} }
+        playIntroVideo();
+      } else {
+        el.introVideo.pause();
+      }
+    });
+  }
+
   // ---------- screens & progress ----------
   var SCREEN_IDS = ['screen-intro', 'screen-quiz', 'screen-bonus', 'screen-result'];
   function showScreen(id) {
+    if (id !== 'screen-intro' && el.introVideo) {
+      try { el.introVideo.pause(); } catch (e) {}
+    }
     SCREEN_IDS.forEach(function (sid) {
       var s = $(sid);
       var on = sid === id;
@@ -744,6 +882,11 @@
     el.introNote.textContent = prog
       ? 'Вы уже начали: ' + stepHint() + ' Можно продолжить или начать заново.'
       : 'Вопросы можно пропускать. Ответы уйдут только после вашего подтверждения в конце.';
+    revealIntro();
+    if (el.introVideo) {
+      try { el.introVideo.pause(); el.introVideo.currentTime = 0; } catch (e) {}
+      playIntroVideo();
+    }
   }
 
   function showStep(step) {
@@ -754,6 +897,7 @@
       current = null;
       showScreen('screen-bonus');
       showProgress('Основная часть пройдена', 100);
+      revealBonus();
       return;
     }
     if (step === 'result') {
@@ -761,6 +905,7 @@
       renderResult();
       showScreen('screen-result');
       showProgress('Готово', 100);
+      revealResult();
       return;
     }
     if (step.indexOf('q:') === 0) {
@@ -818,6 +963,7 @@
     }
     el.quizQuestion.appendChild(document.createTextNode(q.text));
     el.quizHint.textContent = q.hint || '';
+    el.quizHint.className = 'quiz-hint' + ((q.hint && q.hint.length > 55) ? ' quiz-hint--large' : '');
     el.quizHint.hidden = !q.hint;
 
     var wrap = el.quizAnswer;
@@ -917,6 +1063,7 @@
     updateNextLabel();
     pandaIntro(q, cur.kind, cur.idx);
     try { el.quizQuestion.focus({ preventScroll: true }); } catch (e) {}
+    revealQuestion();
   }
 
   function goNext() {
@@ -1112,6 +1259,7 @@
       clearSaved();
       el.contactForm.hidden = true;
       el.successCard.hidden = false;
+      revealSuccess();
       if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_submit'); } catch (err) {} }
       try { el.successCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
     }).catch(function (err) {
