@@ -321,7 +321,7 @@
     @keyframes neonSpin { to { --neon-angle: 360deg; } }
 
     .typed-text {
-      background: linear-gradient(90deg, #c2185b 0%, #8e24aa 32%, #5e35b1 62%, #1565c0 100%);
+      background: linear-gradient(90deg, #0a0a0a 0%, #4b5563 22%, #9ca3af 45%, #374151 68%, #0a0a0a 100%);
       background-size: 220% 100%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: textGradient 5s linear infinite;
@@ -337,18 +337,19 @@
     .opt.is-console-in { animation: consoleLineIn .28s cubic-bezier(.2, .8, .2, 1) both; }
     @keyframes consoleLineIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .opt__label.is-gradient {
-      background: linear-gradient(90deg, #ff2d55, #c026d3, #7c3aed);
+      background: linear-gradient(90deg, #0a0a0a, #6b7280, #111827);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
 
     /* --- робот Ева (только в AI-блоке) --- */
     .eva { display: none; }
-    #screen-quiz.is-bonus .quiz-layout, #screen-bonus .quiz-layout { grid-template-columns: minmax(0, 1fr) clamp(310px, 34vw, 390px); }
+    #screen-quiz.is-bonus .quiz-layout, #screen-bonus .quiz-layout { grid-template-columns: minmax(0, 1fr) clamp(340px, 37.5vw, 450px); }
     #screen-quiz.is-bonus .panda-card, #screen-bonus .panda-card { position: relative; }
+    #screen-quiz.is-bonus .panda-pic, #screen-bonus .panda-pic { width: 62%; margin-left: auto; }
     #screen-quiz.is-bonus .panda-pic img, #screen-bonus .panda-pic img { object-position: right bottom; }
     #screen-quiz.is-bonus .eva, #screen-bonus .eva {
       display: block; position: absolute; z-index: 3; pointer-events: none;
-      left: -34px; bottom: 30%; width: clamp(96px, 10.5vw, 132px);
+      left: 6px; bottom: 30%; width: clamp(120px, 12vw, 150px);
       animation: evaFloat 4.6s ease-in-out infinite;
       filter: drop-shadow(0 12px 16px rgba(16, 42, 67, .18));
     }
@@ -497,7 +498,8 @@
       .quiz-layout { grid-template-columns: 1fr; }
       #screen-quiz.is-bonus .quiz-layout, #screen-bonus .quiz-layout { grid-template-columns: 1fr; }
       .quiz-side { order: -1; display: block; }
-      #screen-quiz.is-bonus .eva, #screen-bonus .eva { left: 58px; right: auto; bottom: 0; top: auto; width: 46px; }
+      #screen-quiz.is-bonus .panda-pic, #screen-bonus .panda-pic { width: 86px; max-width: none; flex: 0 0 86px; height: 116px; margin-left: 0; }
+      #screen-quiz.is-bonus .eva, #screen-bonus .eva { left: 44px; right: auto; bottom: 0; top: auto; width: 52px; }
       .panda-card { flex-direction: row; align-items: flex-end; text-align: left; gap: 12px; height: auto; }
       .panda-pic { width: 94px; flex: 0 0 94px; height: 125px; min-height: 0; }
       .panda-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
