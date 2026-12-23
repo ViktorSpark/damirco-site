@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow" />
+  <title>15 вопросов, которые помогут нам стать лучше для вас — ООО «ДАМИР ГРУПП»</title>
+  <meta name="description" content="Квиз-опрос для клиентов ДАМИР ГРУПП: планы объектов, приоритеты в крепеже, скорость и сервис, автоматизация.">
+  <!--
+    Заготовка для интеграции в сайт damirco.ru.
+    В сессии по разработке сайта добавить:
+      - JS: пошаговое отображение, прогресс-бар, валидация, отправка данных;
+      - оживлённую и озвученную панду в .panda-slot (data-slot="panda");
+      - картинки в .image-slot (data-slot="image-*");
+      - реальный action/обработчик формы вместо заглушки.
+    Все смысловые блоки размечены data-атрибутами, JS-логика намеренно не включена.
+  -->
+  <style>
+    :root {
+      --navy: #102a43;
+      --navy-soft: #1d3b57;
+      --blue: #2b6cb0;
+      --orange: #f28c28;
+      --orange-dark: #d97316;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2d3d;
+      --muted: #62778c;
+      --border: #dce4ec;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero__brand {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--orange);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; }
+    .hero p { margin: 0 0 18px; color: #d6e2ee; max-width: 620px; }
+    .hero__meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #cfe0ef; }
+    .pill {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+    .panda-slot, .image-slot {
+      border: 2px dashed rgba(242,140,40,.55);
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      color: #f6c892;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      min-height: 88px;
+      padding: 12px;
+      margin-top: 18px;
+    }
+    .panda-slot--hero { position: absolute; right: 24px; bottom: 24px; width: 150px; min-height: 150px; border-radius: 50%; }
+    .progress-slot {
+      margin: 18px 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin-top: 20px;
+      box-shadow: 0 2px 10px rgba(16,42,67,.04);
+    }
+    .section--bonus { border-color: #f6c892; background: #fffaf3; }
+    .section--contacts { border-color: var(--blue); background: #f0f6fc; }
+    .section__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+    .section__num {
+      font-size: 12px; font-weight: 800; letter-spacing: .08em;
+      color: var(--orange-dark); text-transform: uppercase;
+    }
+    .section h2 { margin: 0; font-size: 21px; color: var(--navy); }
+    .section__desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .question {
+      border: 0;
+      border-top: 1px solid var(--border);
+      padding: 20px 0 6px;
+      margin: 0;
+    }
+    .question:first-of-type { border-top: 0; padding-top: 8px; }
+    .question legend {
+      padding: 0;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .q-num {
+      display: inline-block;
+      min-width: 30px;
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+    .q-hint { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .options { display: grid; gap: 8px; }
+    .options--inline { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-size: 14px;
+    }
+    .option:hover { border-color: var(--blue); background: #f7fbff; }
+    .option input { margin-top: 3px; accent-color: var(--orange); flex: none; }
+    .options--inline .option { align-items: center; padding: 8px 12px; }
+    .scale { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .scale__point {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .scale__point:hover { border-color: var(--orange); background: #fff8ef; }
+    .scale__point input { margin-right: 4px; accent-color: var(--orange); }
+    .scale__legend {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .custom {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .custom label { display: block; margin-bottom: 4px; }
+    .custom input[type="text"], .custom input[type="email"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .custom input:focus, .field input:focus, .field textarea:focus {
+      outline: 2px solid rgba(242,140,40,.45);
+      border-color: var(--orange);
+    }
+    .fields { display: grid; gap: 14px; }
+    .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; color: var(--navy); }
+    .field input[type="text"], .field input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .submit-row { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .btn {
+      background: var(--orange);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--orange-dark); }
+    .submit-note { font-size: 13px; color: var(--muted); }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+    @media (max-width: 600px) {
+      .hero { padding: 24px 18px; }
+      .panda-slot--hero { position: static; width: auto; border-radius: 12px; }
+      .section { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero" data-block="intro">
+    <span class="hero__brand">ООО «ДАМИР ГРУПП» · крепёж, метизы, инструмент</span>
+    <h1>15 вопросов, которые помогут нам стать лучше для вас</h1>
+    <p>Нам важно не просто отгрузить партию, а понять ваши объекты, планы и ритм работы. Пара минут — и следующие предложения будем собирать именно под вашу задачу. Спасибо, что с нами!</p>
+    <div class="hero__meta">
+      <span class="pill">15 основных вопросов</span>
+      <span class="pill">+ 3 бонусных про автоматизацию</span>
+      <span class="pill">Свой вариант ответа — в каждом вопросе</span>
+    </div>
+    <!-- TODO: заменить на оживлённую и озвученную панду (анимация + звук добавляются в сессии по разработке сайта) -->
+    <div class="panda-slot panda-slot--hero" data-slot="panda" data-mood="welcome">Место для панды-ведущей</div>
+  </header>
+
+  <!-- TODO: прогресс-бар / счётчик шагов подключается JS в сессии по разработке сайта -->
+  <div class="progress-slot" data-slot="progress">Прогресс прохождения появится здесь</div>
+
+  <form id="client-quiz" data-quiz="damir-client-15" action="#" method="post">
+
+    <!-- ============================================================
+         РАЗДЕЛ 1. О ВАС И ВАШИХ ЗАДАЧАХ (вопросы 1–3)
+         ============================================================ -->
+    <section class="section" data-section="1" data-section-title="О вас и ваших задачах">
+      <div class="section__head"><span class="section__num">Раздел 1</span><h2>О вас и ваших задачах</h2></div>
+      <p class="section__desc">Чтобы предлагать то, что действительно закрывает ваши позиции, а не лишний каталог.</p>
+      <!-- TODO: картинка к разделу -->
+      <div class="image-slot" data-slot="image-section-1">Место для иллюстрации раздела 1</div>
+
+      <fieldset class="question" data-question="1" data-type="radio">
+        <legend><span class="q-num">01</span> Как бы вы коротко охарактеризовали свою компанию и роль в закупках?<span class="q-hint">Один вариант</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="Генподрядная организация"> Генподрядная организация</label>
+          <label class="option"><input type="radio" name="q1" value="Субподряд / монтажная организация"> Субподряд / монтажная организация</label>
+          <label class="option"><input type="radio" name="q1" value="Отдел снабжения / закупок"> Отдел снабжения / закупок</label>
+          <label class="option"><input type="radio" name="q1" value="Торговля / перепродажа крепежа"> Торговля / перепродажа крепежа</label>
+          <label class="option"><input type="radio" name="q1" value="Проектная / инжиниринговая организация"> Проектная / инжиниринговая организация</label>
+          <label class="option"><input type="radio" name="q1" value="Частный заказчик / ремонт объектов"> Частный заказчик / ремонт объектов</label>
+        </div>
+        <div class="custom"><label for="q1_custom">Свой вариант ответа</label><input id="q1_custom" type="text" name="q1_custom" placeholder="Напишите, как удобнее вам"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="2" data-type="checkbox">
+        <legend><span class="q-num">02</span> Какие направления работ для вас приоритетны сейчас?<span class="q-hint">Можно отметить несколько</span></legend>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q2" value="Жилое строительство"> Жилое строительство</label>
+          <label class="option"><input type="checkbox" name="q2" value="Коммерческое и промышленное строительство"> Коммерческое и промышленное строительство</label>
+          <label class="option"><input type="checkbox" name="q2" value="Ремонт и реконструкция"> Ремонт и реконструкция</label>
+          <label class="option"><input type="checkbox" name="q2" value="Инженерные сети и монтаж"> Инженерные сети и монтаж</label>
+          <label class="option"><input type="checkbox" name="q2" value="Фасадные работы и утепление"> Фасадные работы и утепление</label>
+          <label class="option"><input type="checkbox" name="q2" value="Металлоконструкции"> Металлоконструкции</label>
+        </div>
+        <div class="custom"><label for="q2_custom">Свой вариант ответа</label><input id="q2_custom" type="text" name="q2_custom" placeholder="Другое направление"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="3" data-type="radio">
+        <legend><span class="q-num">03</span> Кто обычно принимает решение по закупке крепежа?<span class="q-hint">Один вариант</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="Я сам(а)"> Я сам(а)</label>
+          <label class="option"><input type="radio" name="q3" value="Отдел снабжения"> Отдел снабжения</label>
+          <label class="option"><input type="radio" name="q3" value="Руководитель проекта / прораб"> Руководитель проекта / прораб</label>
+          <label class="option"><input type="radio" name="q3" value="Согласуем с финансами / бухгалтерией"> Согласуем с финансами / бухгалтерией</label>
+          <label class="option"><input type="radio" name="q3" value="Решение принимает подрядчик"> Решение принимает подрядчик</label>
+        </div>
+        <div class="custom"><label for="q3_custom">Свой вариант ответа</label><input id="q3_custom" type="text" name="q3_custom" placeholder="Как устроено у вас"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         РАЗДЕЛ 2. ПЛАНЫ И ОБЪЁМЫ (вопросы 4–6)
+         ============================================================ -->
+    <section class="section" data-section="2" data-section-title="Планы по объектам и закупкам">
+      <div class="section__head"><span class="section__num">Раздел 2</span><h2>Планы по объектам и закупкам</h2></div>
+      <p class="section__desc">Планы по завершению объектов ремонта/строительства в этом году и в первом квартале следующего — чтобы заранее держать нужный товар и сроки.</p>
+      <div class="image-slot" data-slot="image-section-2">Место для иллюстрации раздела 2</div>
+
+      <fieldset class="question" data-question="4" data-type="radio">
+        <legend><span class="q-num">04</span> Какие планы по завершению объектов ремонта / строительства в этом году (2026)?<span class="q-hint">Один вариант + уточнение при желании</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q4" value="Несколько объектов, в том числе крупные"> Несколько объектов, в том числе крупные</label>
+          <label class="option"><input type="radio" name="q4" value="1–2 крупных объекта"> 1–2 крупных объекта</label>
+          <label class="option"><input type="radio" name="q4" value="Точечные / небольшие ремонты"> Точечные / небольшие ремонты</label>
+          <label class="option"><input type="radio" name="q4" value="Объекты уже закрываются, закупок почти нет"> Объекты уже закрываются, закупок почти нет</label>
+          <label class="option"><input type="radio" name="q4" value="Пока нет подтверждённых планов"> Пока нет подтверждённых планов</label>
+        </div>
+        <div class="custom"><label for="q4_custom">Свой вариант / уточнить объекты и ориентировочные объёмы</label><input id="q4_custom" type="text" name="q4_custom" placeholder="Например: 2 объекта в МО, анкеры и саморезы до конца года"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="5" data-type="radio">
+        <legend><span class="q-num">05</span> А какие планы на первый квартал следующего года (январь–март 2027)?<span class="q-hint">Один вариант + уточнение при желании</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q5" value="Запланирован старт новых объектов"> Запланирован старт новых объектов</label>
+          <label class="option"><input type="radio" name="q5" value="Продолжаем текущие объекты"> Продолжаем текущие объекты</label>
+          <label class="option"><input type="radio" name="q5" value="Закупки после паузы / сезонно"> Закупки после паузы / сезонно</label>
+          <label class="option"><input type="radio" name="q5" value="Планы ещё не утверждены"> Планы ещё не утверждены</label>
+        </div>
+        <div class="custom"><label for="q5_custom">Свой вариант / какие позиции и объёмы планируются</label><input id="q5_custom" type="text" name="q5_custom" placeholder="Напишите, что важно заранее придержать"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="6" data-type="radio">
+        <legend><span class="q-num">06</span> Как вы обычно формируете заявку на крепеж?<span class="q-hint">Один вариант</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q6" value="По готовой спецификации, разово"> По готовой спецификации, разово</label>
+          <label class="option"><input type="radio" name="q6" value="Регулярно, по графику работ на объектах"> Регулярно, по графику работ на объектах</label>
+          <label class="option"><input type="radio" name="q6" value="Срочно, «на объект сегодня/завтра»"> Срочно, «на объект сегодня/завтра»</label>
+          <label class="option"><input type="radio" name="q6" value="Описываем задачу — просим подобрать аналоги"> Описываем задачу — просим подобрать аналоги</label>
+        </div>
+        <div class="custom"><label for="q6_custom">Свой вариант ответа</label><input id="q6_custom" type="text" name="q6_custom" placeholder="Ваш формат работы"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         РАЗДЕЛ 3. ЧТО ВАЖНО В ПРОДУКЦИИ (вопросы 7–9)
+         ============================================================ -->
+    <section class="section" data-section="3" data-section-title="Что важно в продукции">
+      <div class="section__head"><span class="section__num">Раздел 3</span><h2>Что важно в продукции</h2></div>
+      <p class="section__desc">Отметьте галочками то, на что смотрите в первую очередь при выборе поставщика крепежа.</p>
+      <div class="image-slot" data-slot="image-section-3">Место для иллюстрации раздела 3</div>
+
+      <fieldset class="question" data-question="7" data-type="checkbox">
+        <legend><span class="q-num">07</span> Что для вас важно в самой продукции?<span class="q-hint">Галочки, можно несколько</span></legend>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q7" value="Зарубежный бренд"> Зарубежный бренд</label>
+          <label class="option"><input type="checkbox" name="q7" value="Отечественный бренд"> Отечественный бренд</label>
+          <label class="option"><input type="checkbox" name="q7" value="Качество и надёжность"> Качество и надёжность</label>
+          <label class="option"><input type="checkbox" name="q7" value="Наличие документации (паспорт, сертификат, ТС/ТО)"> Наличие документации (паспорт, сертификат, ТС/ТО)</label>
+          <label class="option"><input type="checkbox" name="q7" value="Наличие на складе"> Наличие на складе</label>
+          <label class="option"><input type="checkbox" name="q7" value="Цена"> Цена</label>
+          <label class="option"><input type="checkbox" name="q7" value="Кратность упаковок под наш объём"> Кратность упаковок под наш объём</label>
+        </div>
+        <div class="custom"><label for="q7_custom">Свой вариант ответа</label><input id="q7_custom" type="text" name="q7_custom" placeholder="Что ещё обязательно для вас"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="8" data-type="radio">
+        <legend><span class="q-num">08</span> Как вы относитесь к замене бренда на аналог при дефиците или разнице в цене?<span class="q-hint">Один вариант</span></legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="q8" value="Только точное соответствие бренду"> Только точное соответствие бренду</label>
+          <label class="option"><input type="radio" name="q8" value="Аналог допустим только после моего согласования"> Аналог допустим только после моего согласования</label>
+          <label class="option"><input type="radio" name="q8" value="Готовы к аналогу, если есть документы и экономия"> Готовы к аналогу, если есть документы и экономия</label>
+          <label class="option"><input type="radio" name="q8" value="Всегда ищем оптимальный аналог"> Всегда ищем оптимальный аналог</label>
+        </div>
+        <div class="custom"><label for="q8_custom">Свой вариант ответа</label><input id="q8_custom" type="text" name="q8_custom" placeholder="Ваши правила замены"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="9" data-type="checkbox">
+        <legend><span class="q-num">09</span> Какие документы обязательно должны сопровождать партию?<span class="q-hint">Галочки, можно несколько</span></legend>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q9" value="Паспорт качества"> Паспорт качества</label>
+          <label class="option"><input type="checkbox" name="q9" value="Сертификат соответствия"> Сертификат соответствия</label>
+          <label class="option"><input type="checkbox" name="q9" value="Технические условия / ТС и ТО"> Технические условия / ТС и ТО</label>
+          <label class="option"><input type="checkbox" name="q9" value="Протоколы испытаний"> Протоколы испытаний</label>
+          <label class="option"><input type="checkbox" name="q9" value="УПД / счёт-фактура вместе с отгрузкой"> УПД / счёт-фактура вместе с отгрузкой</label>
+          <label class="option"><input type="checkbox" name="q9" value="Документы не требуются"> Документы не требуются</label>
+        </div>
+        <div class="custom"><label for="q9_custom">Свой вариант ответа</label><input id="q9_custom" type="text" name="q9_custom" placeholder="Какой документ нужен отдельно"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         РАЗДЕЛ 4. СКОРОСТЬ, ЦЕНА И СЕРВИС (вопросы 10–13)
+         ============================================================ -->
+    <section class="section" data-section="4" data-section-title="Скорость, цена и сервис">
+      <div class="section__head"><span class="section__num">Раздел 4</span><h2>Скорость, цена и сервис</h2></div>
+      <p class="section__desc">Оцените по шкале от 1 до 10: 1 — почти не важно, 10 — критично при выборе поставщика.</p>
+      <div class="image-slot" data-slot="image-section-4">Место для иллюстрации раздела 4</div>
+
+      <fieldset class="question" data-question="10" data-type="scale">
+        <legend><span class="q-num">10</span> Насколько важно быстрое выставление счёта по вашей заявке?</legend>
+        <div class="scale" role="radiogroup" aria-label="Быстрое выставление счёта, от 1 до 10">
+          <label class="scale__point"><input type="radio" name="q10" value="1"> 1</label>
+          <label class="scale__point"><input type="radio" name="q10" value="2"> 2</label>
+          <label class="scale__point"><input type="radio" name="q10" value="3"> 3</label>
+          <label class="scale__point"><input type="radio" name="q10" value="4"> 4</label>
+          <label class="scale__point"><input type="radio" name="q10" value="5"> 5</label>
+          <label class="scale__point"><input type="radio" name="q10" value="6"> 6</label>
+          <label class="scale__point"><input type="radio" name="q10" value="7"> 7</label>
+          <label class="scale__point"><input type="radio" name="q10" value="8"> 8</label>
+          <label class="scale__point"><input type="radio" name="q10" value="9"> 9</label>
+          <label class="scale__point"><input type="radio" name="q10" value="10"> 10</label>
+          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
+        </div>
+        <div class="custom"><label for="q10_custom">Свой вариант / уточнение (например, «в течение 2 часов»)</label><input id="q10_custom" type="text" name="q10_custom" placeholder="Ваш комментарий"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="11" data-type="scale">
+        <legend><span class="q-num">11</span> Насколько важны быстрые ответы на возникающие вопросы по наличию, аналогам, документам?</legend>
+        <div class="scale" role="radiogroup" aria-label="Быстрые ответы на вопросы, от 1 до 10">
+          <label class="scale__point"><input type="radio" name="q11" value="1"> 1</label>
+          <label class="scale__point"><input type="radio" name="q11" value="2"> 2</label>
+          <label class="scale__point"><input type="radio" name="q11" value="3"> 3</label>
+          <label class="scale__point"><input type="radio" name="q11" value="4"> 4</label>
+          <label class="scale__point"><input type="radio" name="q11" value="5"> 5</label>
+          <label class="scale__point"><input type="radio" name="q11" value="6"> 6</label>
+          <label class="scale__point"><input type="radio" name="q11" value="7"> 7</label>
+          <label class="scale__point"><input type="radio" name="q11" value="8"> 8</label>
+          <label class="scale__point"><input type="radio" name="q11" value="9"> 9</label>
+          <label class="scale__point"><input type="radio" name="q11" value="10"> 10</label>
+          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
+        </div>
+        <div class="custom"><label for="q11_custom">Свой вариант / уточнение</label><input id="q11_custom" type="text" name="q11_custom" placeholder="Ваш комментарий"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="12" data-type="scale">
+        <legend><span class="q-num">12</span> Насколько важна скорость доставки с момента оплаты?</legend>
+        <div class="scale" role="radiogroup" aria-label="Скорость доставки с момента оплаты, от 1 до 10">
+          <label class="scale__point"><input type="radio" name="q12" value="1"> 1</label>
+          <label class="scale__point"><input type="radio" name="q12" value="2"> 2</label>
+          <label class="scale__point"><input type="radio" name="q12" value="3"> 3</label>
+          <label class="scale__point"><input type="radio" name="q12" value="4"> 4</label>
+          <label class="scale__point"><input type="radio" name="q12" value="5"> 5</label>
+          <label class="scale__point"><input type="radio" name="q12" value="6"> 6</label>
+          <label class="scale__point"><input type="radio" name="q12" value="7"> 7</label>
+          <label class="scale__point"><input type="radio" name="q12" value="8"> 8</label>
+          <label class="scale__point"><input type="radio" name="q12" value="9"> 9</label>
+          <label class="scale__point"><input type="radio" name="q12" value="10"> 10</label>
+          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
+        </div>
+        <div class="custom"><label for="q12_custom">Свой вариант / желаемый срок доставки</label><input id="q12_custom" type="text" name="q12_custom" placeholder="Например: в день оплаты по Мск"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="13" data-type="scale">
+        <legend><span class="q-num">13</span> Насколько важна цена продукции при выборе поставщика?</legend>
+        <div class="scale" role="radiogroup" aria-label="Цена продукции, от 1 до 10">
+          <label class="scale__point"><input type="radio" name="q13" value="1"> 1</label>
+          <label class="scale__point"><input type="radio" name="q13" value="2"> 2</label>
+          <label class="scale__point"><input type="radio" name="q13" value="3"> 3</label>
+          <label class="scale__point"><input type="radio" name="q13" value="4"> 4</label>
+          <label class="scale__point"><input type="radio" name="q13" value="5"> 5</label>
+          <label class="scale__point"><input type="radio" name="q13" value="6"> 6</label>
+          <label class="scale__point"><input type="radio" name="q13" value="7"> 7</label>
+          <label class="scale__point"><input type="radio" name="q13" value="8"> 8</label>
+          <label class="scale__point"><input type="radio" name="q13" value="9"> 9</label>
+          <label class="scale__point"><input type="radio" name="q13" value="10"> 10</label>
+          <div class="scale__legend"><span>1 — не важно</span><span>10 — критично</span></div>
+        </div>
+        <div class="custom"><label for="q13_custom">Свой вариант / уточнение</label><input id="q13_custom" type="text" name="q13_custom" placeholder="Ваш комментарий"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         РАЗДЕЛ 5. ОТНОШЕНИЯ С ПОСТАВЩИКАМИ (вопросы 14–15)
+         ============================================================ -->
+    <section class="section" data-section="5" data-section-title="Отношения с поставщиками">
+      <div class="section__head"><span class="section__num">Раздел 5</span><h2>Отношения с поставщиками</h2></div>
+      <p class="section__desc">Нам важно понимать, что ценится в уже сложившейся работе — и где мы можем стать полезнее.</p>
+      <div class="image-slot" data-slot="image-section-5">Место для иллюстрации раздела 5</div>
+
+      <fieldset class="question" data-question="14" data-type="scale">
+        <legend><span class="q-num">14</span> Как важно для вас сохранять и поддерживать свою состоявшуюся базу поставщиков?</legend>
+        <div class="scale" role="radiogroup" aria-label="Важность сохранения базы поставщиков, от 1 до 10">
+          <label class="scale__point"><input type="radio" name="q14" value="1"> 1</label>
+          <label class="scale__point"><input type="radio" name="q14" value="2"> 2</label>
+          <label class="scale__point"><input type="radio" name="q14" value="3"> 3</label>
+          <label class="scale__point"><input type="radio" name="q14" value="4"> 4</label>
+          <label class="scale__point"><input type="radio" name="q14" value="5"> 5</label>
+          <label class="scale__point"><input type="radio" name="q14" value="6"> 6</label>
+          <label class="scale__point"><input type="radio" name="q14" value="7"> 7</label>
+          <label class="scale__point"><input type="radio" name="q14" value="8"> 8</label>
+          <label class="scale__point"><input type="radio" name="q14" value="9"> 9</label>
+          <label class="scale__point"><input type="radio" name="q14" value="10"> 10</label>
+          <div class="scale__legend"><span>1 — легко меняем</span><span>10 — держим проверенных поставщиков</span></div>
+        </div>
+        <div class="custom"><label for="q14_custom">Свой вариант / уточнение</label><input id="q14_custom" type="text" name="q14_custom" placeholder="Ваш комментарий"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="15" data-type="checkbox">
+        <legend><span class="q-num">15</span> Что удерживает вас в работе с проверенным поставщиком — и что заставило бы попробовать нового?<span class="q-hint">Галочки, можно несколько</span></legend>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q15" value="Стабильное наличие и предсказуемые сроки"> Стабильное наличие и предсказуемые сроки</label>
+          <label class="option"><input type="checkbox" name="q15" value="Один контакт, который знает наши объекты"> Один контакт, который знает наши объекты</label>
+          <label class="option"><input type="checkbox" name="q15" value="Готовность подобрать аналог / закрыть дефицит"> Готовность подобрать аналог / закрыть дефицит</label>
+          <label class="option"><input type="checkbox" name="q15" value="Прозрачные документы и честная цена"> Прозрачные документы и честная цена</label>
+          <label class="option"><input type="checkbox" name="q15" value="Быстрая реакция на срочные заявки"> Быстрая реакция на срочные заявки</label>
+          <label class="option"><input type="checkbox" name="q15" value="Готовность попробовать нового при выгодном предложении"> Готовность попробовать нового при выгодном предложении</label>
+        </div>
+        <div class="custom"><label for="q15_custom">Свой вариант ответа</label><input id="q15_custom" type="text" name="q15_custom" placeholder="Что для вас решающее"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         БОНУС БЛОК. АВТОМАТИЗАЦИЯ И АГЕНТ (3 вопроса, НЕ в счёт 15)
+         ============================================================ -->
+    <section class="section section--bonus" data-section="bonus" data-section-title="Бонус: автоматизация с агентом">
+      <div class="section__head"><span class="section__num">Бонус · не входит в 15</span><h2>Попробуем агента вместе?</h2></div>
+      <p class="section__desc">Мы тестируем агента, который помогает с заявками, подбором аналогов и счетами. Три коротких вопроса — нам важно ваше мнение.</p>
+      <!-- TODO: отдельная поза и реплика панды для бонусного блока -->
+      <div class="panda-slot" data-slot="panda" data-mood="bonus">Место для панды: «А давайте посмотрим, как агент может сэкономить вам время?»</div>
+
+      <fieldset class="question" data-question="b1" data-type="radio" data-bonus="true">
+        <legend><span class="q-num">Б1</span> Пробовали ли вы автоматизировать закупки или переписку с поставщиками (агент, бот, CRM, MAX)?</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="b1" value="Да, уже используем"> Да, уже используем</label>
+          <label class="option"><input type="radio" name="b1" value="Пробовали, не прижилось"> Пробовали, не прижилось</label>
+          <label class="option"><input type="radio" name="b1" value="Нет, но было бы интересно"> Нет, но было бы интересно</label>
+          <label class="option"><input type="radio" name="b1" value="Нет, не актуально"> Нет, не актуально</label>
+        </div>
+        <div class="custom"><label for="b1_custom">Свой вариант ответа</label><input id="b1_custom" type="text" name="b1_custom" placeholder="Что пробовали / как используете"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="b2" data-type="checkbox" data-bonus="true">
+        <legend><span class="q-num">Б2</span> Какие рутины вы бы доверили агенту в первую очередь?<span class="q-hint">Галочки, можно несколько</span></legend>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="b2" value="Приём заявки на почту и в MAX"> Приём заявки на почту и в MAX</label>
+          <label class="option"><input type="checkbox" name="b2" value="Подбор аналогов по спецификации"> Подбор аналогов по спецификации</label>
+          <label class="option"><input type="checkbox" name="b2" value="Уточнение наличия и сроков у поставщиков"> Уточнение наличия и сроков у поставщиков</label>
+          <label class="option"><input type="checkbox" name="b2" value="Выставление счёта по согласованным ценам"> Выставление счёта по согласованным ценам</label>
+          <label class="option"><input type="checkbox" name="b2" value="Напоминания об оплате и статусы доставки"> Напоминания об оплате и статусы доставки</label>
+          <label class="option"><input type="checkbox" name="b2" value="Сбор документов (паспорта, сертификаты)"> Сбор документов (паспорта, сертификаты)</label>
+        </div>
+        <div class="custom"><label for="b2_custom">Свой вариант ответа</label><input id="b2_custom" type="text" name="b2_custom" placeholder="Какую задачу автоматизировать первой"></div>
+      </fieldset>
+
+      <fieldset class="question" data-question="b3" data-type="radio" data-bonus="true">
+        <legend><span class="q-num">Б3</span> Если бы он был бесплатным, хотели бы попробовать в ближайшие дни? (если да - вышлем инструкцию по пилоту, свяжемся по деталям)</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="b3" value="Да, готов(а) попробовать в ближайшие дни"> Да, готов(а) попробовать в ближайшие дни</label>
+          <label class="option"><input type="radio" name="b3" value="Да, но позже, когда будет время"> Да, но позже, когда будет время</label>
+          <label class="option"><input type="radio" name="b3" value="Нет, спасибо"> Нет, спасибо</label>
+        </div>
+        <div class="custom"><label for="b3_custom">Свой вариант ответа</label><input id="b3_custom" type="text" name="b3_custom" placeholder="Напишите как удобно"></div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================
+         ФИНАЛЬНЫЙ ФРЕЙМ: КОНТАКТНАЯ ИНФОРМАЦИЯ (НЕ считается вопросом)
+         ============================================================ -->
+    <section class="section section--contacts" data-section="contacts" data-counts-as-question="false">
+      <div class="section__head"><span class="section__num">Финальный шаг · не вопрос</span><h2>Куда нам написать?</h2></div>
+      <p class="section__desc">Оставьте контакты, чтобы мы могли прислать инструкцию по пилоту (если выбрали «да») и учитывать ваши ответы в дальнейшей работе.</p>
+      <div class="panda-slot" data-slot="panda" data-mood="goodbye">Место для панды: «Спасибо! Запомним вас как надёжного партнёра»</div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="contact_email">Актуальный e-mail, который вы просматриваете</label>
+          <input id="contact_email" type="email" name="contact_email" placeholder="name@company.ru" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="contact_name">Имя специалиста, с кем мы взаимодействуем</label>
+          <input id="contact_name" type="text" name="contact_name" placeholder="Как к вам обращаться" autocomplete="name">
+        </div>
+        <div class="field">
+          <label>Удобный для вас способ обмена</label>
+          <div class="options options--inline">
+            <label class="option"><input type="radio" name="contact_channel" value="Почта"> Почта</label>
+            <label class="option"><input type="radio" name="contact_channel" value="MAX"> MAX</label>
+            <label class="option"><input type="radio" name="contact_channel" value="WhatsApp"> WhatsApp</label>
+            <label class="option"><input type="radio" name="contact_channel" value="Telegram"> Telegram</label>
+            <label class="option"><input type="radio" name="contact_channel" value="Телефонный звонок"> Телефонный звонок</label>
+          </div>
+          <div class="custom"><label for="contact_channel_custom">Свой вариант</label><input id="contact_channel_custom" type="text" name="contact_channel_custom" placeholder="Или укажите другой удобный способ"></div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <!-- TODO: подключить JS-отправку/валидацию и реальный endpoint в сессии по разработке сайта -->
+        <button class="btn" type="submit">Отправить ответы</button>
+        <span class="submit-note">Это заготовка страницы: отправка и интерактивность добавляются при интеграции на сайт.</span>
+      </div>
+    </section>
+
+  </form>
+
+  <footer>ООО «ДАМИР ГРУПП» · крепёж, метизы и инструмент для ваших объектов</footer>
+</div>
+</body>
+</html>

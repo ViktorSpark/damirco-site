@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://damirco.ru"
-SKIP_DIRS = {".git", "agent", "sales-school", "vendor", "node_modules", "feed"}
+SKIP_DIRS = {".git", "agent", "sales-school", "vendor", "node_modules", "feed", "quiz"}
 SKIP_PREFIXES = {
     ("catalog", "build"),
     ("knowledge", "build"),
