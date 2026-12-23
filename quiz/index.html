@@ -31,6 +31,19 @@
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background-color .3s ease;
+    }
+    /* AI-раздел (бонус): текстура данных на фоне всей страницы */
+    body.ai-mode {
+      background-color: #f1f5fb;
+      background-image:
+        linear-gradient(rgba(244, 247, 252, .55), rgba(244, 247, 252, .55)),
+        url(assets/ai-pattern.svg),
+        radial-gradient(1100px 560px at 85% -10%, #e6eff8 0%, rgba(230, 239, 248, 0) 60%);
+      background-size: auto, 520px auto, auto;
+      background-position: center, center top, center;
+      background-attachment: fixed;
+      background-repeat: repeat;
     }
     [hidden] { display: none !important; }
     button { font-family: inherit; }
@@ -258,10 +271,7 @@
     /* --- bonus invite / AI --- */
     .bonus-card {
       position: relative; overflow: hidden;
-      background-color: #fbfcff;
-      background-image: linear-gradient(rgba(251, 252, 255, .68), rgba(251, 252, 255, .68)), url(assets/ai-pattern.svg);
-      background-size: auto, 480px auto;
-      background-position: center;
+      background: #fff;
       border: 1px solid #cfdcee; border-radius: 22px;
       padding: clamp(22px, 3vw, 36px) clamp(20px, 3vw, 34px);
       text-align: center; box-shadow: var(--shadow);
@@ -310,14 +320,8 @@
     .bonus-back { margin-top: 18px; }
     .bonus-card .edit-link { color: var(--blue); font-weight: 600; }
 
-    /* AI-текстура в карточке бонусных вопросов */
-    #screen-quiz.is-bonus .quiz-card {
-      background-color: #fbfcff;
-      background-image: linear-gradient(rgba(251, 252, 255, .68), rgba(251, 252, 255, .68)), url(assets/ai-pattern.svg);
-      background-size: auto, 480px auto;
-      background-position: center;
-      border-color: #cfdcee;
-    }
+    /* Бонусные вопросы про AI: карточка остаётся чистой, текстура — на фоне страницы */
+    #screen-quiz.is-bonus .quiz-card { border-color: #cfdcee; }
 
     /* --- result --- */
     .result-card {
@@ -902,6 +906,7 @@
   function showIntro() {
     current = null;
     clearAuto();
+    document.body.classList.remove('ai-mode');
     showScreen('screen-intro');
     hideProgress();
     var prog = hasProgress();
@@ -923,6 +928,7 @@
     save();
     if (step === 'bonus-invite') {
       current = null;
+      document.body.classList.add('ai-mode');
       showScreen('screen-bonus');
       showProgress('Основная часть пройдена', 100);
       revealBonus();
@@ -930,6 +936,7 @@
     }
     if (step === 'result') {
       current = null;
+      document.body.classList.remove('ai-mode');
       renderResult();
       showScreen('screen-result');
       showProgress('Готово', 100);
@@ -972,6 +979,7 @@
     var sec = q.section;
     var quizScreen = $('screen-quiz');
     if (quizScreen) quizScreen.classList.toggle('is-bonus', cur.kind === 'bonus');
+    document.body.classList.toggle('ai-mode', cur.kind === 'bonus');
     el.quizSection.textContent = sec.num + (sec.title ? ' · ' + sec.title : '');
     el.quizSectionDesc.textContent = sec.desc || '';
     el.quizSectionDesc.hidden = !sec.desc;
