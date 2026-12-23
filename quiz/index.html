@@ -201,6 +201,13 @@
     }
     .btn:hover { background: var(--orange-dark); }
     .submit-note { font-size: 13px; color: var(--muted); }
+    .submit-note a { color: var(--blue); }
+    .submit-status { flex-basis: 100%; font-size: 14px; line-height: 1.45; min-height: 1.2em; }
+    .submit-status.is-success { color: #1e7e34; font-weight: 600; }
+    .submit-status.is-error { color: #b3261e; font-weight: 600; }
+    .field input.is-error { border-color: #b3261e; outline: 2px solid rgba(179,38,30,.2); }
+    .btn[disabled] { opacity: .7; cursor: default; }
+    .hp-field { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
     footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
     @media (max-width: 600px) {
       .hero { padding: 24px 18px; }
@@ -228,7 +235,8 @@
   <!-- TODO: прогресс-бар / счётчик шагов подключается JS в сессии по разработке сайта -->
   <div class="progress-slot" data-slot="progress">Прогресс прохождения появится здесь</div>
 
-  <form id="client-quiz" data-quiz="damir-client-15" action="#" method="post">
+  <form id="client-quiz" data-quiz="damir-client-15" action="send.php" method="post">
+    <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <!-- ============================================================
          РАЗДЕЛ 1. О ВАС И ВАШИХ ЗАДАЧАХ (вопросы 1–3)
@@ -564,9 +572,9 @@
       </div>
 
       <div class="submit-row">
-        <!-- TODO: подключить JS-отправку/валидацию и реальный endpoint в сессии по разработке сайта -->
         <button class="btn" type="submit">Отправить ответы</button>
-        <span class="submit-note">Это заготовка страницы: отправка и интерактивность добавляются при интеграции на сайт.</span>
+        <span class="submit-note">Нажимая «Отправить ответы», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</span>
+        <div id="quiz-status" class="submit-status" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -574,5 +582,125 @@
 
   <footer>ООО «ДАМИР ГРУПП» · крепёж, метизы и инструмент для ваших объектов</footer>
 </div>
+<script>
+(function () {
+  var form = document.getElementById('client-quiz');
+  if (!form) return;
+  var btn = form.querySelector('button[type="submit"]');
+  var statusEl = document.getElementById('quiz-status');
+  var emailInput = document.getElementById('contact_email');
+
+  function legendParts(fs) {
+    var legend = fs.querySelector('legend');
+    var num = '';
+    var q = '';
+    if (legend) {
+      var numEl = legend.querySelector('.q-num');
+      if (numEl) num = numEl.textContent.trim();
+      var clone = legend.cloneNode(true);
+      clone.querySelectorAll('.q-num, .q-hint').forEach(function (n) {
+        if (n.parentNode) n.parentNode.removeChild(n);
+      });
+      q = clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return { num: num, q: q };
+  }
+
+  function collectAnswers() {
+    var out = [];
+    form.querySelectorAll('fieldset.question').forEach(function (fs) {
+      var type = fs.getAttribute('data-type') || '';
+      var parts = legendParts(fs);
+      var vals = [];
+      fs.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(function (inp) {
+        var v = inp.value;
+        if (type === 'scale') v = v + ' из 10';
+        vals.push(v);
+      });
+      var customInput = fs.querySelector('.custom input[type="text"], .custom input[type="email"]');
+      var custom = customInput ? customInput.value.trim() : '';
+      var secEl = fs.closest('section.section');
+      var sec = '';
+      if (secEl) {
+        var h2 = secEl.querySelector('.section__head h2');
+        var numEl = secEl.querySelector('.section__head .section__num');
+        var secNum = numEl ? numEl.textContent.trim() : '';
+        var secTitle = h2 ? h2.textContent.trim() : '';
+        sec = (secNum && secTitle) ? (secNum + '. ' + secTitle) : (secTitle || secNum);
+      }
+      out.push({ sec: sec, n: parts.num, q: parts.q, a: vals.join('; '), custom: custom });
+    });
+    return out;
+  }
+
+  function setStatus(text, cls) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = 'submit-status' + (cls ? ' ' + cls : '');
+  }
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? el.value.trim() : '';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = emailInput ? emailInput.value.trim() : '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      if (emailInput) {
+        emailInput.classList.add('is-error');
+        try { emailInput.focus(); } catch (err) {}
+      }
+      setStatus('Пожалуйста, укажите корректный e-mail — на него мы сможем ответить.', 'is-error');
+      return;
+    }
+    if (emailInput) emailInput.classList.remove('is-error');
+    if (btn && btn.disabled) return;
+
+    var checkedChannel = form.querySelector('input[name="contact_channel"]:checked');
+    var payload = {
+      contact_email: email,
+      contact_name: val('contact_name'),
+      contact_channel: checkedChannel ? checkedChannel.value : '',
+      contact_channel_custom: val('contact_channel_custom'),
+      answers: collectAnswers(),
+      _gotcha: (form.querySelector('input[name="_gotcha"]') || {}).value || ''
+    };
+
+    var oldText = btn ? btn.textContent : 'Отправить ответы';
+    if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+    setStatus('', '');
+
+    fetch('send.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || ('Ошибка сервера: HTTP ' + r.status));
+        }
+        return data;
+      });
+    }).then(function () {
+      if (btn) btn.textContent = 'Ответы отправлены ✓';
+      setStatus('Спасибо! Ответы отправлены. Мы свяжемся с вами.', 'is-success');
+      if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_submit'); } catch (err) {} }
+      if (statusEl && statusEl.scrollIntoView) {
+        try { statusEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      }
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = oldText; }
+      setStatus((err && err.message) ? err.message : 'Не удалось отправить ответы. Попробуйте ещё раз.', 'is-error');
+      if (window.console && console.warn) console.warn('Quiz send failed:', err);
+    });
+  });
+
+  if (emailInput) {
+    emailInput.addEventListener('input', function () { emailInput.classList.remove('is-error'); });
+  }
+})();
+</script>
 </body>
 </html>
