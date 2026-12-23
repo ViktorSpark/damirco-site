@@ -147,7 +147,7 @@
     .hero .btn--ghost:hover { background: rgba(255, 255, 255, .16); }
 
     /* --- quiz --- */
-    .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: start; }
+    .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: stretch; }
     .quiz-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 22px;
       padding: clamp(20px, 3vw, 34px); box-shadow: var(--shadow);
@@ -220,26 +220,33 @@
     .scale-range { width: 100%; height: 30px; margin: 0; accent-color: var(--orange); cursor: pointer; }
     .scale-labels { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* --- panda side --- */
-    .quiz-side { position: sticky; top: 82px; }
+    /* --- panda side: без рамки, во весь рост карточки вопроса --- */
+    .quiz-side { display: flex; position: static; }
     .panda-card {
-      display: flex; flex-direction: column-reverse; align-items: center; gap: 12px;
-      background: #fff; border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px 14px 10px; box-shadow: var(--shadow); text-align: center;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column-reverse; align-items: center;
+      gap: 14px; background: transparent; border: 0; border-radius: 0;
+      padding: 0; box-shadow: none; text-align: center;
     }
     .panda-pic {
-      display: block; width: 200px; max-width: 100%; aspect-ratio: 1 / 1;
-      border-radius: 20px; overflow: hidden; background: #f6f6f6;
+      display: flex; align-items: flex-end; justify-content: center;
+      flex: 1 1 auto; min-height: 150px; width: 100%;
     }
-    .panda-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .panda-pic img {
+      display: block; width: 100%; height: 100%; max-height: 100%;
+      object-fit: contain; object-position: center bottom;
+    }
     .panda-bubble {
-      position: relative; background: #fff7ee; border: 1.5px solid #f6c892; border-radius: 14px;
-      padding: 10px 12px; font-size: 13.5px; line-height: 1.4; font-weight: 600; color: var(--navy);
-      min-height: 58px; display: flex; align-items: center; justify-content: center; width: 100%;
+      position: relative; flex: 0 0 auto; width: 100%;
+      background: #fff; border: 2px solid var(--navy); border-radius: 16px;
+      padding: 13px 15px;
+      font-size: clamp(16px, 1.55vw, 18px); line-height: 1.35; font-weight: 700;
+      color: var(--navy); text-align: center;
+      box-shadow: 3px 4px 0 rgba(16, 42, 67, .85);
     }
     .panda-bubble::after {
-      content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px;
-      background: #fff7ee; border-right: 1.5px solid #f6c892; border-bottom: 1.5px solid #f6c892;
+      content: ""; position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px;
+      background: #fff; border-right: 2px solid var(--navy); border-bottom: 2px solid var(--navy);
       transform: translateX(-50%) rotate(45deg);
     }
     .panda-bubble.is-pop { animation: bubblePop .35s cubic-bezier(.2, .8, .2, 1); }
@@ -391,11 +398,17 @@
       .bubble { text-align: left; max-width: 240px; }
       .bubble::after { display: none; }
       .quiz-layout { grid-template-columns: 1fr; }
-      .quiz-side { order: -1; position: static; }
-      .panda-card { flex-direction: row; text-align: left; padding: 10px 12px; border-radius: 16px; }
-      .panda-pic { width: 76px; flex: 0 0 76px; border-radius: 12px; }
-      .panda-bubble { flex: 1; min-height: 0; padding: 9px 11px; font-size: 13px; }
-      .panda-bubble::after { display: none; }
+      .quiz-side { order: -1; display: block; }
+      .panda-card { flex-direction: row; align-items: flex-end; text-align: left; gap: 12px; height: auto; }
+      .panda-pic { width: 94px; flex: 0 0 94px; height: auto; min-height: 0; }
+      .panda-pic img { height: auto; max-height: 125px; }
+      .panda-bubble { flex: 1; padding: 11px 13px; font-size: 15.5px; line-height: 1.35; text-align: left; }
+      .panda-bubble::after {
+        left: -8px; top: 50%; bottom: auto; width: 12px; height: 12px;
+        transform: translateY(-50%) rotate(45deg);
+        border-right: 0; border-bottom: 0;
+        border-left: 2px solid var(--navy); border-bottom: 2px solid var(--navy);
+      }
     }
     @media (max-width: 640px) {
       .opts { grid-template-columns: 1fr; }
@@ -486,8 +499,8 @@
       <aside class="quiz-side">
         <div class="panda-card">
           <picture class="panda-pic">
-            <source srcset="assets/panda.webp" type="image/webp">
-            <img src="assets/panda.png" alt="" width="520" height="520">
+            <source srcset="assets/panda-free.webp" type="image/webp">
+            <img src="assets/panda-free.png" alt="" width="500" height="730">
           </picture>
           <div class="panda-bubble" id="panda-bubble" aria-live="polite">Выбирайте вариант — я рядом.</div>
         </div>
