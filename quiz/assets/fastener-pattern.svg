@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="460" viewBox="0 0 460 460" fill="none">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- саморез (винт) -->
+    <g transform="translate(92 122) rotate(-34)" stroke="#2f5d7c" stroke-width="2" opacity=".42">
+      <path d="M-18 -66 h36 a5 5 0 0 1 5 5 v10 a5 5 0 0 1 -5 5 h-36 a5 5 0 0 1 -5 -5 v-10 a5 5 0 0 1 5 -5z"/>
+      <path d="M-7 -46 v92 l7 18 l7 -18 v-92"/>
+      <path d="M-7 -36 l14 7 M-7 -22 l14 7 M-7 -8 l14 7 M-7 6 l14 7 M-7 20 l14 7 M-7 34 l14 7 M-7 48 l14 7"/>
+    </g>
+
+    <!-- болт с шестигранной головкой -->
+    <g transform="translate(334 112) rotate(28)" stroke="#1f7a4d" stroke-width="2" opacity=".38">
+      <path d="M-18 -72 h36 l10 12 l-10 12 h-36 l-10 -12 z"/>
+      <rect x="-8" y="-48" width="16" height="108" rx="3"/>
+      <path d="M-8 -34 h16 M-8 -22 h16 M-8 -10 h16 M-8 2 h16 M-8 14 h16 M-8 26 h16 M-8 38 h16"/>
+      <path d="M-8 60 l8 10 l8 -10"/>
+    </g>
+
+    <!-- гайка -->
+    <g transform="translate(378 308) rotate(12)" stroke="#2f5d7c" stroke-width="2" opacity=".40">
+      <path d="M0 -36 L31 -18 L31 18 L0 36 L-31 18 L-31 -18 Z"/>
+      <circle cx="0" cy="0" r="15"/>
+      <circle cx="0" cy="0" r="9" stroke-dasharray="3 4"/>
+    </g>
+
+    <!-- анкер клиновой -->
+    <g transform="translate(142 332) rotate(-22)" stroke="#2f5d7c" stroke-width="2" opacity=".40">
+      <path d="M-14 -78 h28 v20 h-28 z"/>
+      <path d="M-17 -58 h34"/>
+      <path d="M-7 -58 v88"/>
+      <path d="M-11 10 h22 l-11 30 z" stroke="#d97316"/>
+      <path d="M-11 30 h22 M-11 42 h22"/>
+      <path d="M-12 -78 v20 M12 -78 v20"/>
+    </g>
+
+    <!-- шайба -->
+    <g transform="translate(64 414) rotate(-12)" stroke="#1f7a4d" stroke-width="2" opacity=".42">
+      <circle cx="0" cy="0" r="24"/>
+      <circle cx="0" cy="0" r="10"/>
+    </g>
+
+    <!-- короткий саморез по металлу -->
+    <g transform="translate(262 400) rotate(58)" stroke="#d97316" stroke-width="1.8" opacity=".32">
+      <path d="M-12 -38 h24 a4 4 0 0 1 4 4 v6 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-6 a4 4 0 0 1 4 -4z"/>
+      <path d="M-5 -24 v40 l5 12 l5 -12 v-40"/>
+      <path d="M-5 -16 l10 5 M-5 -6 l10 5 M-5 4 l10 5 M-5 14 l10 5"/>
+    </g>
+
+    <!-- мелкие точки-связи -->
+    <g fill="#2f5d7c" opacity=".22">
+      <circle cx="218" cy="214" r="2.4"/>
+      <circle cx="244" cy="244" r="1.8"/>
+      <circle cx="196" cy="246" r="1.8"/>
+      <circle cx="52" cy="210" r="2"/>
+      <circle cx="420" cy="196" r="2"/>
+      <circle cx="286" cy="46" r="2"/>
+      <circle cx="410" cy="420" r="2.2"/>
+      <circle cx="232" cy="330" r="1.8"/>
+    </g>
+  </g>
+</svg>
