@@ -757,7 +757,7 @@
 
     <form class="contact-card" id="quiz-contact-form" action="send.php" method="post" novalidate>
       <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <h3>Отправьте пожалуйста ответы заполнив контактные данные</h3>
+      <h3>Отправьте пожалуйста ответы, заполнив контактные данные</h3>
       <p class="contact-card__lead">После отправки вы сможете скачать PDF-сертификат и новогодний бонус. Имя и компания попадут в сертификат и помогут нам быстрее разобраться с ответами.</p>
       <div class="fields">
         <div class="field">
@@ -1940,12 +1940,19 @@
     drawText(greet, 124, 578, fitFont(greet, 860, 46, '800', SANS), '#ffd28a', 'left');
 
     // пожелание
-    var lines = [
-      'Пусть новый год будет быстрым, как ИИ-агент,',
-      'точным, как расчёт, и надёжным, как крепёж.'
-    ];
+    var wish = 'Пусть новый год будет успешным и денежным, задачи решаются легко, точно и быстро, а достижение цели принесет много положительных эмоций!';
+    var wishFont = '400 29px ' + SANS;
+    ctx.font = wishFont;
+    var words = wish.split(' ');
+    var lines = [], cur = '';
+    words.forEach(function (w) {
+      var test = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(test).width > 850) { lines.push(cur); cur = w; }
+      else cur = test;
+    });
+    if (cur) lines.push(cur);
     lines.forEach(function (ln, i) {
-      drawText(ln, 124, 654 + i * 46, '400 30px ' + SANS, '#d5e8e6', 'left');
+      drawText(ln, 124, 654 + i * 44, wishFont, '#d5e8e6', 'left');
     });
 
     // подпись
