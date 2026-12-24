@@ -537,6 +537,9 @@
     .success-card h3 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
     .success-card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
     .success-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .success-links { margin-top: 12px; display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .success-links button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--blue); text-decoration: underline; cursor: pointer; }
+    .success-links button:hover { color: var(--navy); }
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; }
@@ -754,16 +757,20 @@
 
     <form class="contact-card" id="quiz-contact-form" action="send.php" method="post" novalidate>
       <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <h3>Получите сертификат в PDF</h3>
-      <p class="contact-card__lead">Укажите e-mail и имя — сразу после отправки скачается персональный сертификат. Имя попадёт в сертификат, а ответы мы сохраним.</p>
+      <h3>Отправьте пожалуйста ответы заполнив контактные данные</h3>
+      <p class="contact-card__lead">После отправки вы сможете скачать PDF-сертификат и новогодний бонус. Имя и компания попадут в сертификат и помогут нам быстрее разобраться с ответами.</p>
       <div class="fields">
         <div class="field">
-          <label for="contact_email">Актуальный e-mail</label>
+          <label for="contact_email">E-mail для взаимодействия</label>
           <input id="contact_email" type="email" name="contact_email" placeholder="name@company.ru" autocomplete="email">
         </div>
         <div class="field">
-          <label for="contact_name">Имя для сертификата</label>
-          <input id="contact_name" type="text" name="contact_name" placeholder="Как указать в сертификате" autocomplete="name">
+          <label for="contact_name">Имя</label>
+          <input id="contact_name" type="text" name="contact_name" placeholder="Как к вам обращаться" autocomplete="name">
+        </div>
+        <div class="field field--wide">
+          <label for="contact_company">Наименование компании</label>
+          <input id="contact_company" type="text" name="contact_company" placeholder="Например: ООО «Ромашка»" autocomplete="organization">
         </div>
         <div class="field field--wide">
           <label>Удобный способ связи <span style="font-weight:400;color:var(--muted)">(необязательно)</span></label>
@@ -781,20 +788,25 @@
         </div>
       </div>
       <div class="submit-row">
-        <button class="btn btn--lg" type="submit" id="btn-submit">Получить сертификат в PDF</button>
-        <span class="submit-note">Сертификат скачается сразу после нажатия</span>
+        <button class="btn btn--lg" type="submit" id="btn-submit">Отправить ответы</button>
+        <span class="submit-note">После отправки появятся сертификат и новогодний бонус</span>
         <div class="submit-status" id="quiz-status" role="status" aria-live="polite"></div>
       </div>
-      <p class="privacy">Нажимая «Получить сертификат», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
+      <p class="privacy">Нажимая «Отправить ответы», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
     </form>
 
     <div class="success-card" id="success-card" hidden>
       <div class="success-icon">✓</div>
-      <h3>Сертификат готов!</h3>
-      <p>PDF-сертификат скачан. Если загрузка не началась — нажмите кнопку ниже. Ответы отправлены, спасибо, что прошли квиз!</p>
+      <h3>Спасибо! Ответы отправлены</h3>
+      <p>Нажмите кнопку — скачаются сертификат в PDF и новогодняя открытка с вашим именем.</p>
       <div class="success-actions">
-        <button class="btn" id="btn-download-again" type="button">Скачать сертификат ещё раз</button>
+        <button class="btn btn--lg" id="btn-download-bonus" type="button">Скачать ПДФ + Бонус</button>
         <button class="btn btn--ghost" id="btn-restart" type="button">Пройти заново</button>
+      </div>
+      <div class="success-links">
+        <span>Скачать отдельно:</span>
+        <button type="button" id="btn-download-cert">сертификат</button>
+        <button type="button" id="btn-download-card">открытка</button>
       </div>
     </div>
   </section>
@@ -864,8 +876,9 @@
     chipsWrap: $('result-chips-wrap'), resultChips: $('result-chips'),
     detailsWrap: $('result-details-wrap'), resultDetails: $('result-details'),
     btnEdit: $('btn-edit'), contactForm: $('quiz-contact-form'), btnSubmit: $('btn-submit'), status: $('quiz-status'),
-    successCard: $('success-card'), btnRestart: $('btn-restart'), btnDownloadAgain: $('btn-download-again'),
-    email: $('contact_email'), name: $('contact_name'), channelCustom: $('contact_channel_custom'),
+    successCard: $('success-card'), btnRestart: $('btn-restart'),
+    btnDownloadBonus: $('btn-download-bonus'), btnDownloadCert: $('btn-download-cert'), btnDownloadCard: $('btn-download-card'),
+    email: $('contact_email'), name: $('contact_name'), company: $('contact_company'), channelCustom: $('contact_channel_custom'),
     introVideo: $('intro-video'), videoBtn: $('video-play-btn')
   };
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1548,9 +1561,10 @@
     el.status.textContent = '';
     el.status.className = 'submit-status';
     el.btnSubmit.disabled = false;
-    el.btnSubmit.textContent = 'Получить сертификат в PDF';
+    el.btnSubmit.textContent = 'Отправить ответы';
     el.email.classList.remove('is-error');
     el.name.classList.remove('is-error');
+    if (el.company) el.company.classList.remove('is-error');
   }
 
   // ---------- PDF-сертификат ----------
@@ -1750,6 +1764,223 @@
     }
   }
 
+  // ---------- новогодняя открытка (бонус) ----------
+  function postcardCanvas(name, year) {
+    var W = 1684, H = 1190;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    var SERIF = 'Georgia, "Times New Roman", serif';
+    function rr(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function drawText(text, x, y, font, color, align, spacing) {
+      ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic';
+      if (!spacing) { ctx.textAlign = align || 'left'; ctx.fillText(text, x, y); return; }
+      var chars = Array.from(String(text));
+      var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+      var total = widths.reduce(function (a, b) { return a + b; }, 0) + spacing * (chars.length - 1);
+      var sx = x;
+      if (align === 'center') sx = x - total / 2;
+      else if (align === 'right') sx = x - total;
+      ctx.textAlign = 'left';
+      var cx = sx;
+      chars.forEach(function (ch, i) { ctx.fillText(ch, cx, y); cx += widths[i] + spacing; });
+    }
+    function fitFont(text, maxWidth, start, weight, family) {
+      var size = start;
+      while (size > 18) {
+        ctx.font = weight + ' ' + size + 'px ' + family;
+        if (ctx.measureText(text).width <= maxWidth) break;
+        size -= 2;
+      }
+      return weight + ' ' + size + 'px ' + family;
+    }
+    function glow(x, y, r, color) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // фон — зимняя ночь + технологии
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#06131e'); bg.addColorStop(.5, '#0a2a2b'); bg.addColorStop(1, '#061018');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    glow(W * .16, H * .1, W * .42, 'rgba(79,209,255,.16)');
+    glow(W * .86, H * .18, W * .46, 'rgba(124,58,237,.18)');
+    glow(W * .88, H * .88, W * .34, 'rgba(242,140,40,.16)');
+    glow(W * .3, H * .95, W * .36, 'rgba(46,158,91,.14)');
+
+    // чертёжная сетка
+    ctx.save();
+    ctx.strokeStyle = 'rgba(140,220,240,.065)'; ctx.lineWidth = 1;
+    for (var gx = 0; gx <= W; gx += 68) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (var gy = 0; gy <= H; gy += 68) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    ctx.restore();
+
+    // нейросеть на фоне
+    var nodes = [[130, 230], [320, 160], [520, 280], [720, 140], [900, 250], [1080, 140], [1230, 270], [1440, 180], [1540, 340], [260, 400], [640, 390], [1560, 500]];
+    var edges = [[0, 1], [1, 2], [2, 4], [1, 3], [3, 4], [3, 5], [5, 6], [4, 5], [6, 7], [7, 8], [8, 6], [2, 9], [9, 10], [10, 4], [7, 11], [8, 11]];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(79,209,255,.3)'; ctx.lineWidth = 2;
+    edges.forEach(function (e) {
+      ctx.beginPath(); ctx.moveTo(nodes[e[0]][0], nodes[e[0]][1]); ctx.lineTo(nodes[e[1]][0], nodes[e[1]][1]); ctx.stroke();
+    });
+    nodes.forEach(function (n, i) {
+      ctx.beginPath(); ctx.arc(n[0], n[1], i % 3 === 0 ? 8 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 ? '#4fd1ff' : '#a78bfa';
+      ctx.shadowColor = i % 2 ? 'rgba(79,209,255,.95)' : 'rgba(167,139,250,.95)'; ctx.shadowBlur = 18;
+      ctx.fill(); ctx.shadowBlur = 0;
+    });
+    ctx.restore();
+
+    // снежинки (детерминированно)
+    var seed = 2027;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    ctx.save();
+    for (var si = 0; si < 70; si++) {
+      var sx = rnd() * W, sy = rnd() * H * .82, sr = 1 + rnd() * 2.4;
+      ctx.globalAlpha = .25 + rnd() * .45; ctx.fillStyle = '#e6f7ff';
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // силуэт города внизу
+    ctx.save();
+    var baseY = H - 88;
+    var blds = [[85, 120], [245, 170], [420, 100], [595, 150], [765, 115], [940, 165], [1120, 105], [1450, 140], [1565, 100]];
+    ctx.fillStyle = 'rgba(5,18,25,.86)';
+    blds.forEach(function (b) { ctx.fillRect(b[0], baseY - b[1], 135, b[1]); });
+    ctx.fillStyle = 'rgba(79,209,255,.55)';
+    blds.forEach(function (b) {
+      for (var wy = baseY - b[1] + 18; wy < baseY - 16; wy += 28) {
+        for (var wx = b[0] + 18; wx < b[0] + 120; wx += 28) {
+          if ((wx + wy + (b[0] | 0)) % 4 !== 0) ctx.fillRect(wx, wy, 9, 11);
+        }
+      }
+    });
+    ctx.restore();
+
+    // строительный кран (тонкие линии, на фоне)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(130,205,225,.38)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    (function crane(px) {
+      var topY = baseY - 360;
+      ctx.beginPath();
+      ctx.moveTo(px, baseY); ctx.lineTo(px, topY);
+      ctx.moveTo(px - 18, baseY); ctx.lineTo(px + 18, baseY - 360 * .55);
+      ctx.moveTo(px + 18, baseY); ctx.lineTo(px - 18, baseY - 360 * .55);
+      ctx.moveTo(px - 210, topY + 24); ctx.lineTo(px + 100, topY + 24);
+      ctx.moveTo(px + 100, topY + 24); ctx.lineTo(px, topY);
+      ctx.moveTo(px - 210, topY + 24); ctx.lineTo(px - 170, topY + 60);
+      ctx.moveTo(px - 165, topY + 28); ctx.lineTo(px - 165, topY + 120);
+      ctx.moveTo(px - 180, topY + 132); ctx.lineTo(px - 150, topY + 132);
+      ctx.stroke();
+    })(1110);
+    ctx.restore();
+
+    // ёлка из неоновых линий
+    (function tree(cx) {
+      glow(cx, 560, 360, 'rgba(46,158,91,.28)');
+      // ствол
+      ctx.fillStyle = '#3d2c22'; ctx.fillRect(cx - 22, 880, 44, 86);
+      var tiers = [[270, 540, 175], [390, 720, 235], [520, 885, 300]];
+      tiers.forEach(function (t, idx) {
+        var ay = t[0], by = t[1], hw = t[2];
+        ctx.beginPath(); ctx.moveTo(cx, ay); ctx.lineTo(cx - hw, by); ctx.lineTo(cx + hw, by); ctx.closePath();
+        var tg = ctx.createLinearGradient(cx, ay, cx, by);
+        tg.addColorStop(0, '#0e5a42'); tg.addColorStop(1, '#083527');
+        ctx.fillStyle = tg; ctx.fill();
+        ctx.strokeStyle = idx === 0 ? 'rgba(79,209,255,.85)' : (idx === 1 ? 'rgba(124,245,176,.7)' : 'rgba(255,210,138,.65)');
+        ctx.lineWidth = 3.5; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+      });
+      // огоньки на ёлке
+      var lights = [[-60, 460, '#ffd28a'], [55, 500, '#4fd1ff'], [-120, 590, '#ff7eb6'], [115, 640, '#ffd28a'], [-30, 690, '#7cf5b0'], [-185, 770, '#4fd1ff'], [170, 810, '#ffd28a'], [30, 845, '#ff7eb6'], [-95, 850, '#7cf5b0'], [225, 850, '#4fd1ff']];
+      lights.forEach(function (l) {
+        ctx.beginPath(); ctx.arc(cx + l[0], l[1], 8, 0, Math.PI * 2);
+        ctx.fillStyle = l[2]; ctx.shadowColor = l[2]; ctx.shadowBlur = 20; ctx.fill(); ctx.shadowBlur = 0;
+      });
+      // звезда
+      var sx = cx, sy = 232;
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.fillStyle = '#ffd27a'; ctx.shadowColor = 'rgba(255,210,122,.95)'; ctx.shadowBlur = 26;
+      ctx.beginPath();
+      for (var i = 0; i < 10; i++) {
+        var rad = i % 2 === 0 ? 46 : 18;
+        var ang = -Math.PI / 2 + i * Math.PI / 5;
+        var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    })(1305);
+
+    // рамка
+    var bd = ctx.createLinearGradient(0, 0, W, H);
+    bd.addColorStop(0, '#4fd1ff'); bd.addColorStop(.5, '#a78bfa'); bd.addColorStop(1, '#f28c28');
+    ctx.strokeStyle = bd; ctx.lineWidth = 5; rr(40, 40, W - 80, H - 80, 34); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.5; rr(60, 60, W - 120, H - 120, 25); ctx.stroke();
+
+    // бренд
+    drawText('ООО «ДАМИР ГРУПП» · AI В СТРОИТЕЛЬСТВЕ', 118, 148, '800 22px ' + SANS, '#7fe3ff', 'left', 3);
+    drawText('2027', 1566, 148, '700 30px ' + SERIF, 'rgba(255,255,255,.35)', 'right', 4);
+
+    // заголовок
+    drawText('С НОВЫМ', 122, 368, '700 96px ' + SERIF, '#ffffff', 'left', 6);
+    var yg = ctx.createLinearGradient(120, 0, 860, 0);
+    yg.addColorStop(0, '#7fe3ff'); yg.addColorStop(.5, '#c4b5fd'); yg.addColorStop(1, '#ffd28a');
+    drawText(year + ' ГОДОМ!', 122, 478, '700 84px ' + SERIF, yg, 'left', 5);
+
+    // обращение по имени
+    var nm = (name || 'Дорогой друг').trim();
+    var greet = nm + ', с Новым годом!';
+    drawText(greet, 124, 578, fitFont(greet, 860, 46, '800', SANS), '#ffd28a', 'left');
+
+    // пожелание
+    var lines = [
+      'Пусть новый год будет быстрым, как ИИ-агент,',
+      'точным, как расчёт, и надёжным, как крепёж.'
+    ];
+    lines.forEach(function (ln, i) {
+      drawText(ln, 124, 654 + i * 46, '400 30px ' + SANS, '#d5e8e6', 'left');
+    });
+
+    // подпись
+    drawText('Команда ДАМИР ГРУПП', 124, 840, 'italic 700 36px ' + SERIF, '#ffd28a', 'left');
+    drawText('damirco.ru  ·  крепёж, метизы, инструмент', 124, 890, '600 22px ' + SANS, '#8fb3b6', 'left', 1);
+    return c;
+  }
+
+  function downloadPostcardPdf() {
+    try {
+      var nm = (el.name && el.name.value.trim()) || 'Дорогой друг';
+      var now = new Date();
+      var year = String(now.getFullYear() + 1);
+      var canvas = postcardCanvas(nm, year);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      var blob = pdfFromJpeg(canvas.width, canvas.height, dataUrl);
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'Novogodnyaya-otkrytka-DAMIR-GRUPP.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+      if (window.ym) { try { ym(112379313, 'reachGoal', 'postcard_download'); } catch (e) {} }
+    } catch (err) {
+      if (window.console && console.warn) console.warn('Postcard PDF failed:', err);
+    }
+  }
+
+  function downloadCertificateAndBonus() {
+    downloadCertificatePdf();
+    setTimeout(function () { downloadPostcardPdf(); }, 700);
+  }
+
   // ---------- submit ----------
   function buildPayload() {
     var answers = ALL_QS.map(function (q) {
@@ -1764,6 +1995,7 @@
     return {
       contact_email: el.email.value.trim(),
       contact_name: el.name.value.trim(),
+      contact_company: el.company ? el.company.value.trim() : '',
       contact_channel: ch ? ch.value : '',
       contact_channel_custom: el.channelCustom.value.trim(),
       answers: answers,
@@ -1789,10 +2021,20 @@
     if (!nameVal) {
       el.name.classList.add('is-error');
       try { el.name.focus(); } catch (err) {}
-      setStatus('Укажите имя — оно попадёт в сертификат.', 'is-error');
+      setStatus('Укажите имя — оно попадёт в сертификат и открытку.', 'is-error');
       return;
     }
     el.name.classList.remove('is-error');
+    var companyVal = el.company ? el.company.value.trim() : '';
+    if (!companyVal) {
+      if (el.company) {
+        el.company.classList.add('is-error');
+        try { el.company.focus(); } catch (err) {}
+      }
+      setStatus('Укажите наименование компании.', 'is-error');
+      return;
+    }
+    if (el.company) el.company.classList.remove('is-error');
     if (el.btnSubmit.disabled) return;
     el.btnSubmit.disabled = true;
     el.btnSubmit.textContent = 'Отправляем…';
@@ -1816,10 +2058,9 @@
       revealSuccess();
       if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_submit'); } catch (err) {} }
       try { el.successCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
-      downloadCertificatePdf();
     }).catch(function (err) {
       el.btnSubmit.disabled = false;
-      el.btnSubmit.textContent = 'Получить сертификат в PDF';
+      el.btnSubmit.textContent = 'Отправить ответы';
       setStatus((err && err.message) ? err.message : 'Не удалось отправить ответы. Попробуйте ещё раз.', 'is-error');
       if (window.console && console.warn) console.warn('Quiz send failed:', err);
     });
@@ -1829,8 +2070,17 @@
     el.name.classList.remove('is-error');
     if (el.resultName) el.resultName.textContent = el.name.value.trim() || 'Специалист по закупкам';
   });
-  if (el.btnDownloadAgain) {
-    el.btnDownloadAgain.addEventListener('click', function () { downloadCertificatePdf(); });
+  if (el.company) {
+    el.company.addEventListener('input', function () { el.company.classList.remove('is-error'); });
+  }
+  if (el.btnDownloadBonus) {
+    el.btnDownloadBonus.addEventListener('click', function () { downloadCertificateAndBonus(); });
+  }
+  if (el.btnDownloadCert) {
+    el.btnDownloadCert.addEventListener('click', function () { downloadCertificatePdf(); });
+  }
+  if (el.btnDownloadCard) {
+    el.btnDownloadCard.addEventListener('click', function () { downloadPostcardPdf(); });
   }
   el.contactForm.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'contact_channel') {

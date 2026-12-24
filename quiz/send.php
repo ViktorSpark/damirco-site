@@ -178,11 +178,18 @@ if ($field('_gotcha', 200, $payload) !== '') {
 
 $email        = $field('contact_email', 200, $payload);
 $name         = $field('contact_name', 100, $payload);
+$company      = $field('contact_company', 200, $payload);
 $channel      = $field('contact_channel', 100, $payload);
 $channelExtra = $field('contact_channel_custom', 200, $payload);
 
 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     respond(422, ['ok' => false, 'error' => 'Укажите корректный e-mail.']);
+}
+if ($name === '') {
+    respond(422, ['ok' => false, 'error' => 'Укажите имя.']);
+}
+if ($company === '') {
+    respond(422, ['ok' => false, 'error' => 'Укажите наименование компании.']);
 }
 
 $ip = client_ip();
@@ -249,13 +256,14 @@ if ($channelExtra !== '') {
     $channelText .= ($channel !== '' ? '; свой вариант: ' : '') . $channelExtra;
 }
 
-$subject = 'Квиз ' . SITE . ': ответы — ' . ($name !== '' ? $name : $email) . ' (' . $answered . ' отв.)';
+$subject = 'Квиз ' . SITE . ': ответы — ' . $name . ($company !== '' ? ', ' . $company : '') . ' (' . $answered . ' отв.)';
 
 $body = "Ответы на квиз «15 вопросов, которые помогут нам стать лучше для вас»\n"
       . "https://" . SITE . "/quiz/\n\n"
       . "КОНТАКТЫ\n"
       . "E-mail: {$email}\n"
-      . 'Имя: ' . ($name !== '' ? $name : 'не указано') . "\n"
+      . "Имя: {$name}\n"
+      . "Компания: {$company}\n"
       . "Удобный способ связи: {$channelText}\n\n"
       . "ОТВЕТЫ (" . $answered . " из " . count($answers) . ")\n"
       . implode("\n", $lines)
@@ -280,6 +288,7 @@ archive([
     'ip' => $ip,
     'email' => $email,
     'name' => $name,
+    'company' => $company,
     'channel' => $channel,
     'channel_custom' => $channelExtra,
     'answered' => $answered,
