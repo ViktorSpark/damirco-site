@@ -413,41 +413,90 @@
     /* Бонусные вопросы про AI: карточка остаётся чистой, текстура — на фоне страницы */
     #screen-quiz.is-bonus .quiz-card { border-color: #cfdcee; }
 
-    /* --- result --- */
+    /* --- result: сертификат --- */
     .result-card {
       position: relative; overflow: hidden;
-      background: linear-gradient(135deg, var(--navy) 0%, #173a5a 100%);
-      color: #fff; border-radius: 24px; padding: clamp(22px, 4vw, 40px);
-      box-shadow: 0 24px 60px -28px rgba(16, 42, 67, .55);
+      background:
+        radial-gradient(circle at 88% 6%, rgba(242, 140, 40, .2), rgba(242, 140, 40, 0) 44%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 16px),
+        linear-gradient(135deg, #0c1f18 0%, #17422f 55%, #0a1914 100%);
+      color: #fff; border-radius: 26px; padding: clamp(24px, 4vw, 46px);
+      box-shadow: 0 26px 60px -30px rgba(10, 32, 23, .65);
     }
     .result-card::before {
-      content: ""; position: absolute; right: -100px; top: -120px; width: 360px; height: 360px;
-      border-radius: 50%; pointer-events: none;
-      background: radial-gradient(circle, rgba(242, 140, 40, .22), rgba(242, 140, 40, 0) 70%);
+      content: ""; position: absolute; inset: 12px; border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, .16); pointer-events: none;
+    }
+    .result-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: 26px; padding: 2px;
+      background: linear-gradient(135deg, #f28c28, rgba(255, 210, 138, .35) 35%, rgba(46, 158, 91, .35) 65%, #2e9e5b);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none;
     }
     .result-card > * { position: relative; z-index: 1; }
-    .result-card .eyebrow { color: #ffb45c; }
-    .result-title { margin: 0 0 8px; font-size: clamp(26px, 3.8vw, 42px); line-height: 1.1; letter-spacing: -.02em; }
-    .result-sub { margin: 0; color: #d6e2ee; font-size: 15px; max-width: 640px; }
-    .result-note { margin: 12px 0 0; font-size: 13px; color: #9fb9d0; }
-    .result-block { margin-top: 20px; }
-    .result-label { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #9fb9d0; margin-bottom: 8px; }
-    .rbadges, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cert__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .cert__brand { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ffb45c; }
+    .cert__seal {
+      position: relative; width: 74px; height: 74px; flex: 0 0 74px; border-radius: 50%;
+      border: 2px solid rgba(255, 180, 92, .8); color: #ffd28a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1; transform: rotate(-8deg);
+      box-shadow: inset 0 0 0 4px rgba(255, 180, 92, .12);
+    }
+    .cert__seal::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1px dashed rgba(255, 180, 92, .5); }
+    .cert__seal span { font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 700; }
+    .cert__seal small { margin-top: 3px; font-size: 9px; font-weight: 700; letter-spacing: .12em; opacity: .9; }
+    .cert__head { margin-top: 20px; text-align: center; }
+    .cert__kicker {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 4.8vw, 56px); font-weight: 700; letter-spacing: .1em; line-height: 1.05; color: #fff;
+    }
+    .cert__sub { margin-top: 6px; font-size: clamp(14px, 1.6vw, 18px); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #9fd3b7; }
+    .cert__lead { margin: 22px 0 4px; text-align: center; font-size: 14px; color: #a9c9b8; }
+    .cert__name {
+      text-align: center; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 3.4vw, 38px); font-weight: 700; line-height: 1.15; color: #fff;
+      overflow-wrap: anywhere;
+    }
+    .cert__name::after {
+      content: ""; display: block; width: 88px; height: 2px; margin: 10px auto 0; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, #ffb45c, transparent);
+    }
+    .cert__role-label { margin: 14px 0 2px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #9fb9ad; }
+    .result-title { margin: 0 0 8px; text-align: center; font-size: clamp(25px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -.01em; color: #ffd28a; }
+    .result-sub { margin: 0 auto; text-align: center; color: #cfe3d8; font-size: 14.5px; max-width: 640px; }
+    .result-note { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: #9fb9ad; }
+    .result-block { margin-top: 18px; text-align: center; }
+    .result-label { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9fb9ad; margin-bottom: 8px; }
+    .rbadges, .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .rbadge {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(242, 140, 40, .16); border: 1px solid rgba(242, 140, 40, .5);
+      background: rgba(242, 140, 40, .16); border: 1px solid rgba(255, 180, 92, .55);
       color: #ffd2a1; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700;
     }
     .chip {
-      display: inline-flex; align-items: center; background: rgba(255, 255, 255, .1);
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, .08);
       border: 1px solid rgba(255, 255, 255, .22); color: #fff; border-radius: 999px;
       padding: 7px 12px; font-size: 13px; font-weight: 600;
     }
-    .result-rows { display: grid; gap: 8px; }
-    .result-row { font-size: 14px; color: #d6e2ee; }
+    .result-rows { display: grid; gap: 7px; max-width: 720px; margin: 0 auto; text-align: left; }
+    .result-row { font-size: 13.5px; color: #cfe3d8; }
     .result-row b { color: #fff; font-weight: 700; }
+    .cert__foot {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: end;
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); text-align: left;
+    }
+    .cert__meta span, .cert__sign span { display: block; margin-bottom: 3px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #93b3a4; }
+    .cert__meta b { font-size: 14px; color: #fff; font-weight: 700; }
+    .cert__sign { text-align: right; }
+    .cert__sign b { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 20px; color: #ffd28a; }
+    .result-after { margin-top: 14px; text-align: center; }
     .edit-link { margin-top: 22px; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #9fc1e0; text-decoration: underline; cursor: pointer; }
     .edit-link:hover { color: #fff; }
+    .result-after .edit-link { margin-top: 0; color: var(--blue); }
+    .result-after .edit-link:hover { color: var(--navy); }
 
     .contact-card {
       margin-top: 20px; background: #fff; border: 1px solid var(--border); border-radius: 22px;
@@ -487,6 +536,7 @@
     }
     .success-card h3 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
     .success-card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .success-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; }
@@ -524,6 +574,8 @@
       .quiz-actions { flex-direction: column-reverse; align-items: stretch; }
       .quiz-actions .btn { width: 100%; }
       .quiz-actions__spacer { display: none; }
+      .cert__foot { grid-template-columns: 1fr; gap: 10px; }
+      .cert__sign { text-align: left; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -552,11 +604,11 @@
       <div class="hero__content">
         <span class="hero__brand">ООО «ДАМИР ГРУПП» · крепёж, метизы, инструмент</span>
         <h1>Соберём ваш профиль закупщика</h1>
-        <p class="hero__lead">Ответьте на несколько коротких вопросов — в конце покажем ваш профиль и приоритеты, а мы подготовим подборку и предложение под ваши задачи.</p>
+        <p class="hero__lead">Ответьте на несколько коротких вопросов — в конце покажем ваш профиль и приоритеты и выдадим персональный сертификат, который можно скачать в PDF.</p>
         <div class="pills">
           <span class="pill">~2 минуты</span>
           <span class="pill">15 вопросов + 3 бонусных</span>
-          <span class="pill">Свой вариант в каждом вопросе</span>
+          <span class="pill">Сертификат в PDF</span>
         </div>
         <div class="hero__actions">
           <button class="btn btn--lg" id="btn-start" type="button">Начать</button>
@@ -658,10 +710,20 @@
     </div>
   </section>
 
-  <!-- ЭКРАН 4: РЕЗУЛЬТАТ + КОНТАКТЫ -->
+  <!-- ЭКРАН 4: СЕРТИФИКАТ + КОНТАКТЫ -->
   <section class="screen" id="screen-result" hidden>
-    <div class="result-card">
-      <span class="eyebrow">Ваш профиль закупщика</span>
+    <div class="result-card" id="certificate">
+      <div class="cert__top">
+        <span class="cert__brand">ООО «ДАМИР ГРУПП» · квиз</span>
+        <div class="cert__seal" aria-hidden="true"><span>ДГ</span><small id="cert-year">2026</small></div>
+      </div>
+      <div class="cert__head">
+        <div class="cert__kicker">СЕРТИФИКАТ</div>
+        <div class="cert__sub">профиля закупщика</div>
+      </div>
+      <p class="cert__lead">Настоящий сертификат подтверждает, что</p>
+      <div class="cert__name" id="result-name">Специалист по закупкам</div>
+      <p class="cert__role-label">присвоен профиль</p>
       <h2 class="result-title" id="result-title"></h2>
       <p class="result-sub" id="result-sub"></p>
       <p class="result-note" id="result-note"></p>
@@ -679,24 +741,32 @@
         <div class="result-rows" id="result-details"></div>
       </div>
 
+      <div class="cert__foot">
+        <div class="cert__meta"><span>Дата</span><b id="cert-date"></b></div>
+        <div class="cert__meta"><span>Сертификат №</span><b id="cert-number"></b></div>
+        <div class="cert__sign"><span>Подпись</span><b>ДАМИР ГРУПП</b></div>
+      </div>
+    </div>
+
+    <div class="result-after">
       <button class="edit-link" id="btn-edit" type="button">← Изменить ответы</button>
     </div>
 
     <form class="contact-card" id="quiz-contact-form" action="send.php" method="post" novalidate>
       <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <h3>Куда прислать разбор и подборку?</h3>
-      <p class="contact-card__lead">Оставьте контакт — отправим ваш профиль, подборку и предложение под ваши задачи. Ответим в рабочее время: пн–пт 9:00–18:00.</p>
+      <h3>Получите сертификат в PDF</h3>
+      <p class="contact-card__lead">Укажите e-mail и имя — сразу после отправки скачается персональный сертификат. Имя попадёт в сертификат, а ответы мы сохраним.</p>
       <div class="fields">
         <div class="field">
           <label for="contact_email">Актуальный e-mail</label>
           <input id="contact_email" type="email" name="contact_email" placeholder="name@company.ru" autocomplete="email">
         </div>
         <div class="field">
-          <label for="contact_name">Имя специалиста</label>
-          <input id="contact_name" type="text" name="contact_name" placeholder="Как к вам обращаться" autocomplete="name">
+          <label for="contact_name">Имя для сертификата</label>
+          <input id="contact_name" type="text" name="contact_name" placeholder="Как указать в сертификате" autocomplete="name">
         </div>
         <div class="field field--wide">
-          <label>Удобный способ связи</label>
+          <label>Удобный способ связи <span style="font-weight:400;color:var(--muted)">(необязательно)</span></label>
           <div class="chans" role="radiogroup" aria-label="Удобный способ связи">
             <label class="opt opt--pill"><input type="radio" name="contact_channel" value="Почта"><span>Почта</span></label>
             <label class="opt opt--pill"><input type="radio" name="contact_channel" value="MAX"><span>MAX</span></label>
@@ -711,18 +781,21 @@
         </div>
       </div>
       <div class="submit-row">
-        <button class="btn btn--lg" type="submit" id="btn-submit">Отправить ответы</button>
-        <span class="submit-note">К письму приложим все ваши ответы</span>
+        <button class="btn btn--lg" type="submit" id="btn-submit">Получить сертификат в PDF</button>
+        <span class="submit-note">Сертификат скачается сразу после нажатия</span>
         <div class="submit-status" id="quiz-status" role="status" aria-live="polite"></div>
       </div>
-      <p class="privacy">Нажимая «Отправить ответы», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
+      <p class="privacy">Нажимая «Получить сертификат», вы соглашаетесь с <a href="/privacy_policy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</p>
     </form>
 
     <div class="success-card" id="success-card" hidden>
       <div class="success-icon">✓</div>
-      <h3>Спасибо! Ответы отправлены</h3>
-      <p>Мы свяжемся с вами в рабочее время: пн–пт 9:00–18:00.</p>
-      <button class="btn btn--ghost" id="btn-restart" type="button">Пройти заново</button>
+      <h3>Сертификат готов!</h3>
+      <p>PDF-сертификат скачан. Если загрузка не началась — нажмите кнопку ниже. Ответы отправлены, спасибо, что прошли квиз!</p>
+      <div class="success-actions">
+        <button class="btn" id="btn-download-again" type="button">Скачать сертификат ещё раз</button>
+        <button class="btn btn--ghost" id="btn-restart" type="button">Пройти заново</button>
+      </div>
     </div>
   </section>
 
@@ -741,6 +814,28 @@
     'Проектная / инжиниринговая организация': 'Проектная организация',
     'Частный заказчик / ремонт объектов': 'Частный заказчик'
   };
+
+  // Тестовое заполнение для ссылки ?test=result — сразу открывает итоги.
+  var TEST_ANSWERS = {
+    '1': { a: ['Отдел снабжения / закупок'], custom: '' },
+    '2': { a: ['Жилое строительство', 'Коммерческое и промышленное строительство'], custom: '' },
+    '3': { a: ['Отдел снабжения'], custom: '' },
+    '6': { a: ['Регулярно, по графику работ на объектах'], custom: '' },
+    '7': { a: ['Качество и надёжность', 'Наличие на складе', 'Кратность упаковок под наш объём'], custom: '' },
+    '8': { a: ['Готовы к аналогу, если есть документы и экономия'], custom: '' },
+    '9': { a: ['Паспорт качества', 'Сертификат соответствия'], custom: '' },
+    '10': { a: ['9'], custom: 'в течение 2 часов' },
+    '11': { a: ['8'], custom: '' },
+    '12': { a: ['8'], custom: '' },
+    '13': { a: ['9'], custom: '' },
+    '14': { a: ['9'], custom: '' },
+    '15': { a: ['Стабильное наличие и предсказуемые сроки', 'Один контакт, который знает наши объекты'], custom: '' },
+    'b1': { a: ['Нет, но было бы интересно'], custom: '' },
+    'b2': { a: ['Приём заявки на почту и в MAX', 'Подбор аналогов по спецификации'], custom: '' },
+    'b3': { a: ['Да, готов(а) попробовать в ближайшие дни'], custom: '' }
+  };
+  var testMode = false;
+  var currentCert = null;
 
   var mainQs = [], bonusQs = [];
   QUIZ.forEach(function (sec) {
@@ -764,11 +859,12 @@
     pandaBubble: $('panda-bubble'), pandaPic: document.querySelector('.panda-pic'),
     bonusYes: $('btn-bonus-yes'), bonusNo: $('btn-bonus-no'), bonusBack: $('btn-bonus-back'),
     resultTitle: $('result-title'), resultSub: $('result-sub'), resultNote: $('result-note'),
+    resultName: $('result-name'), certDate: $('cert-date'), certNumber: $('cert-number'), certYear: $('cert-year'),
     badgesWrap: $('result-badges-wrap'), resultBadges: $('result-badges'),
     chipsWrap: $('result-chips-wrap'), resultChips: $('result-chips'),
     detailsWrap: $('result-details-wrap'), resultDetails: $('result-details'),
     btnEdit: $('btn-edit'), contactForm: $('quiz-contact-form'), btnSubmit: $('btn-submit'), status: $('quiz-status'),
-    successCard: $('success-card'), btnRestart: $('btn-restart'),
+    successCard: $('success-card'), btnRestart: $('btn-restart'), btnDownloadAgain: $('btn-download-again'),
     email: $('contact_email'), name: $('contact_name'), channelCustom: $('contact_channel_custom'),
     introVideo: $('intro-video'), videoBtn: $('video-play-btn')
   };
@@ -790,12 +886,12 @@
     } catch (e) { return null; }
   }
   function save() {
-    if (state.submitted) return;
+    if (state.submitted || testMode) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, step: state.step, bonus: state.bonus }));
     } catch (e) {}
   }
-  function clearSaved() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+  function clearSaved() { if (testMode) return; try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
   function hasAns(key) {
     var a = state.answers[key];
     return !!(a && ((a.a && a.a.length > 0) || (a.custom && a.custom.trim())));
@@ -1005,7 +1101,7 @@
       el.successCard.querySelector('.success-icon'),
       el.successCard.querySelector('h3'),
       el.successCard.querySelector('p'),
-      $('btn-restart')
+      el.successCard.querySelector('.success-actions')
     ], 80);
   }
 
@@ -1394,8 +1490,8 @@
     if (b3) details.push({ label: 'Пилот ИИ-агента', text: b3 });
 
     var subtitle;
-    if (answeredMain === 0) subtitle = 'Вы пока не ответили на вопросы — оставьте контакт, и мы уточним задачи лично.';
-    else subtitle = 'Собрали ваш профиль по ответам: учтём эти приоритеты в подборе, расчёте и сервисе.';
+    if (answeredMain === 0) subtitle = 'Вы пока не ответили на вопросы — но сертификат всё равно можно получить: заполните контакты ниже.';
+    else subtitle = 'Собрали ваш профиль по ответам. Он уже в вашем сертификате — осталось заполнить контакты и скачать PDF.';
     var note = 'Отвечено: ' + answeredMain + ' из ' + mainQs.length + ' вопросов' + (answeredBonus ? ' + бонус ' + answeredBonus + '/' + bonusQs.length : '');
     return { role: role, subtitle: subtitle, note: note, chips: chips, badges: badges, details: details };
   }
@@ -1406,6 +1502,16 @@
     el.resultTitle.textContent = rd.role;
     el.resultSub.textContent = rd.subtitle;
     el.resultNote.textContent = rd.note;
+
+    var now = new Date();
+    var year = String(now.getFullYear());
+    var dateText = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    var number = 'DMG-' + year + '-' + (1000 + Math.floor(Math.random() * 9000));
+    if (el.certDate) el.certDate.textContent = dateText;
+    if (el.certNumber) el.certNumber.textContent = number;
+    if (el.certYear) el.certYear.textContent = year;
+    if (el.resultName) el.resultName.textContent = (el.name && el.name.value.trim()) || 'Специалист по закупкам';
+    currentCert = { date: dateText, year: year, number: number, role: rd.role, badges: rd.badges, chips: rd.chips };
 
     el.resultBadges.textContent = '';
     rd.badges.forEach(function (b) {
@@ -1442,7 +1548,206 @@
     el.status.textContent = '';
     el.status.className = 'submit-status';
     el.btnSubmit.disabled = false;
-    el.btnSubmit.textContent = 'Отправить ответы';
+    el.btnSubmit.textContent = 'Получить сертификат в PDF';
+    el.email.classList.remove('is-error');
+    el.name.classList.remove('is-error');
+  }
+
+  // ---------- PDF-сертификат ----------
+  function certCanvas(name, cert) {
+    var W = 1684, H = 1190;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    var SERIF = 'Georgia, "Times New Roman", serif';
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function drawText(text, x, y, font, color, align, spacing) {
+      ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic';
+      if (!spacing) { ctx.textAlign = align || 'left'; ctx.fillText(text, x, y); return; }
+      var chars = Array.from(String(text));
+      var widths = chars.map(function (ch) { return ctx.measureText(ch).width; });
+      var total = widths.reduce(function (a, b) { return a + b; }, 0) + spacing * (chars.length - 1);
+      var sx = x;
+      if (align === 'center') sx = x - total / 2;
+      else if (align === 'right') sx = x - total;
+      ctx.textAlign = 'left';
+      var cx = sx;
+      chars.forEach(function (ch, i) { ctx.fillText(ch, cx, y); cx += widths[i] + spacing; });
+    }
+    function fitFont(text, maxWidth, start, weight, family) {
+      var size = start;
+      while (size > 18) {
+        ctx.font = weight + ' ' + size + 'px ' + family;
+        if (ctx.measureText(text).width <= maxWidth) break;
+        size -= 2;
+      }
+      return weight + ' ' + size + 'px ' + family;
+    }
+    function shortText(t, max) {
+      t = String(t || '');
+      return t.length > max ? t.slice(0, max - 1).trim() + '…' : t;
+    }
+
+    // фон
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0c1f18'); bg.addColorStop(.55, '#17422f'); bg.addColorStop(1, '#0a1914');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 2;
+    for (var d = -H; d < W; d += 28) { ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + H, H); ctx.stroke(); }
+    ctx.restore();
+    var glow = ctx.createRadialGradient(W * .88, H * .06, 0, W * .88, H * .06, W * .42);
+    glow.addColorStop(0, 'rgba(242,140,40,.24)'); glow.addColorStop(1, 'rgba(242,140,40,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    // рамка
+    var bd = ctx.createLinearGradient(0, 0, W, H);
+    bd.addColorStop(0, '#f28c28'); bd.addColorStop(.35, '#ffd28a'); bd.addColorStop(.7, '#2e9e5b'); bd.addColorStop(1, '#1f7a4d');
+    ctx.strokeStyle = bd; ctx.lineWidth = 6; rr(40, 40, W - 80, H - 80, 34); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; rr(62, 62, W - 124, H - 124, 24); ctx.stroke();
+
+    // бренд и печать
+    drawText('ООО «ДАМИР ГРУПП» · КВИЗ', 118, 150, '800 22px ' + SANS, '#ffb45c', 'left', 3);
+    ctx.save();
+    ctx.translate(1476, 146); ctx.rotate(-.12);
+    ctx.strokeStyle = 'rgba(255,180,92,.85)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,180,92,.45)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    drawText('ДГ', 0, 8, '700 42px ' + SERIF, '#ffd28a', 'center', 1);
+    drawText(cert.year, 0, 38, '700 15px ' + SANS, '#ffd28a', 'center', 2);
+    ctx.restore();
+
+    // заголовок
+    var tg = ctx.createLinearGradient(W / 2 - 360, 0, W / 2 + 360, 0);
+    tg.addColorStop(0, '#ffffff'); tg.addColorStop(.5, '#ffe4bd'); tg.addColorStop(1, '#ffffff');
+    drawText('СЕРТИФИКАТ', W / 2, 344, '700 94px ' + SERIF, tg, 'center', 8);
+    drawText('ПРОФИЛЯ ЗАКУПЩИКА', W / 2, 398, '800 25px ' + SANS, '#9fd3b7', 'center', 7);
+    ctx.strokeStyle = 'rgba(255,180,92,.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 150, 428); ctx.lineTo(W / 2 - 14, 428); ctx.moveTo(W / 2 + 14, 428); ctx.lineTo(W / 2 + 150, 428); ctx.stroke();
+    ctx.save(); ctx.translate(W / 2, 428); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffb45c'; ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+
+    drawText('Настоящий сертификат подтверждает, что', W / 2, 494, '400 24px ' + SANS, '#b9d2c4', 'center');
+    drawText(name, W / 2, 588, fitFont(name, 1320, 66, '700', SERIF), '#ffffff', 'center');
+    drawText('ПРИСВОЕН ПРОФИЛЬ', W / 2, 654, '800 18px ' + SANS, '#9fb9ad', 'center', 5);
+    var roleText = cert.role || 'Закупщик крепежа';
+    drawText(roleText, W / 2, 726, fitFont(roleText, 1280, 58, '800', SANS), '#ffd28a', 'center');
+
+    function drawPills(items, label, startY, badge) {
+      if (!items || !items.length) return startY;
+      drawText(label, W / 2, startY, '800 16px ' + SANS, '#9fb9ad', 'center', 4);
+      var y = startY + 22, height = 46, padX = 20, gap = 12;
+      var font = '700 21px ' + SANS;
+      ctx.font = font;
+      var line = [], lineWidth = 0, lines = [], maxW = 1380;
+      items.forEach(function (it) {
+        var w = ctx.measureText(it).width + padX * 2;
+        if (line.length && lineWidth + gap + w > maxW) { lines.push({ items: line, width: lineWidth }); line = []; lineWidth = 0; }
+        if (line.length) lineWidth += gap;
+        line.push({ text: it, w: w }); lineWidth += w;
+      });
+      if (line.length) lines.push({ items: line, width: lineWidth });
+      lines.slice(0, 2).forEach(function (ln) {
+        var x = (W - ln.width) / 2;
+        ln.items.forEach(function (it) {
+          rr(x, y, it.w, height, 23);
+          if (badge) {
+            ctx.fillStyle = 'rgba(242,140,40,.17)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,180,92,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+            drawText(it.text, x + it.w / 2, y + 31, font, '#ffd2a1', 'center');
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,.24)'; ctx.lineWidth = 1.5; ctx.stroke();
+            drawText(it.text, x + it.w / 2, y + 31, font, '#ffffff', 'center');
+          }
+          x += it.w + gap;
+        });
+        y += height + 10;
+      });
+      return y;
+    }
+    var badgesPdf = (cert.badges || []).slice(0, 5).map(function (t) { return shortText(t, 26); });
+    var chipsPdf = (cert.chips || []).slice(0, 6).map(function (t) { return shortText(t, 30); });
+    var y = 776;
+    y = drawPills(badgesPdf, 'БЕЙДЖИ', y, true);
+    y = drawPills(chipsPdf, 'ПРИОРИТЕТЫ', y + 8, false);
+
+    // подвал
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(118, H - 152); ctx.lineTo(W - 118, H - 152); ctx.stroke();
+    var fy = H - 86;
+    drawText('ДАТА', 118, H - 112, '700 15px ' + SANS, '#93b3a4', 'left', 3);
+    drawText(cert.date, 118, fy + 6, '700 24px ' + SANS, '#ffffff', 'left');
+    drawText('СЕРТИФИКАТ №', W / 2, H - 112, '700 15px ' + SANS, '#93b3a4', 'center', 3);
+    drawText(cert.number, W / 2, fy + 6, '700 24px ' + SANS, '#ffffff', 'center');
+    drawText('ПОДПИСЬ', W - 118, H - 112, '700 15px ' + SANS, '#93b3a4', 'right', 3);
+    drawText('ДАМИР ГРУПП', W - 118, fy + 6, 'italic 700 30px ' + SERIF, '#ffd28a', 'right');
+    return c;
+  }
+
+  function pdfFromJpeg(imgW, imgH, dataUrl) {
+    var b64 = dataUrl.split(',')[1] || '';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var enc = new TextEncoder();
+    var chunks = [], len = 0, offsets = {};
+    function pushStr(str) { var u = enc.encode(str); chunks.push(u); len += u.length; }
+    function pushBytes(u) { chunks.push(u); len += u.length; }
+    pushStr('%PDF-1.4\n');
+    offsets[1] = len; pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets[2] = len; pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets[3] = len; pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offsets[4] = len; pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n');
+    pushBytes(bytes); pushStr('\nendstream\nendobj\n');
+    var content = 'q 842 0 0 595 0 0 cm /Im0 Do Q';
+    offsets[5] = len; pushStr('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+    var xrefPos = len;
+    function pad(n) { return ('0000000000' + n).slice(-10); }
+    var xref = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var k = 1; k <= 5; k++) xref += pad(offsets[k]) + ' 00000 n \n';
+    pushStr(xref);
+    pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  function downloadCertificatePdf() {
+    try {
+      var nm = (el.name && el.name.value.trim()) || 'Специалист по закупкам';
+      var now = new Date();
+      var cert = currentCert || {
+        date: now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
+        year: String(now.getFullYear()),
+        number: 'DMG-' + now.getFullYear() + '-' + (1000 + Math.floor(Math.random() * 9000)),
+        role: el.resultTitle.textContent || 'Закупщик крепежа',
+        badges: [], chips: []
+      };
+      cert.year = String(now.getFullYear());
+      var canvas = certCanvas(nm, cert);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      var blob = pdfFromJpeg(canvas.width, canvas.height, dataUrl);
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'Sertifikat-DAMIR-GRUPP.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+      if (window.ym) { try { ym(112379313, 'reachGoal', 'certificate_download'); } catch (e) {} }
+    } catch (err) {
+      if (window.console && console.warn) console.warn('Certificate PDF failed:', err);
+    }
   }
 
   // ---------- submit ----------
@@ -1480,6 +1785,14 @@
       return;
     }
     el.email.classList.remove('is-error');
+    var nameVal = el.name.value.trim();
+    if (!nameVal) {
+      el.name.classList.add('is-error');
+      try { el.name.focus(); } catch (err) {}
+      setStatus('Укажите имя — оно попадёт в сертификат.', 'is-error');
+      return;
+    }
+    el.name.classList.remove('is-error');
     if (el.btnSubmit.disabled) return;
     el.btnSubmit.disabled = true;
     el.btnSubmit.textContent = 'Отправляем…';
@@ -1503,14 +1816,22 @@
       revealSuccess();
       if (window.ym) { try { ym(112379313, 'reachGoal', 'quiz_submit'); } catch (err) {} }
       try { el.successCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      downloadCertificatePdf();
     }).catch(function (err) {
       el.btnSubmit.disabled = false;
-      el.btnSubmit.textContent = 'Отправить ответы';
+      el.btnSubmit.textContent = 'Получить сертификат в PDF';
       setStatus((err && err.message) ? err.message : 'Не удалось отправить ответы. Попробуйте ещё раз.', 'is-error');
       if (window.console && console.warn) console.warn('Quiz send failed:', err);
     });
   });
   el.email.addEventListener('input', function () { el.email.classList.remove('is-error'); });
+  el.name.addEventListener('input', function () {
+    el.name.classList.remove('is-error');
+    if (el.resultName) el.resultName.textContent = el.name.value.trim() || 'Специалист по закупкам';
+  });
+  if (el.btnDownloadAgain) {
+    el.btnDownloadAgain.addEventListener('click', function () { downloadCertificatePdf(); });
+  }
   el.contactForm.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'contact_channel') {
       qsa('.opt--pill', el.contactForm).forEach(function (l) {
@@ -1558,6 +1879,12 @@
   });
 
   // ---------- init ----------
+  if (/[?&]test=result(?:&|$)/.test(location.search)) {
+    testMode = true;
+    state = { answers: JSON.parse(JSON.stringify(TEST_ANSWERS)), step: 'result', bonus: true, submitted: false };
+    showStep('result');
+    return;
+  }
   var saved = loadSaved();
   if (saved) {
     state = {
